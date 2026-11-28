@@ -31,6 +31,7 @@ import {
   certifications
 } from './data/portfolioData';
 import { sound } from './utils/sound';
+import { IssuerLogo } from './components/issuerLogos';
 import nitinPhoto from './assets/nitin_editorial.png';
 import nitinOriginal from './assets/nitin.jpg';
 import './App.css';
@@ -79,6 +80,83 @@ const tiltProps = (max = 8) => {
     },
   };
 };
+
+// --- Winding journey route: smooth path through the stops -----------------
+// Catmull-Rom spline through the node centres (+ gentle wave midpoints so
+// the road undulates instead of running straight), sampled into a lookup
+// table so the walker can follow it by arc length. Pure math, no DOM
+// measurement needed once the node positions are known.
+const catmullRomSegments = (pts) => {
+  const segs = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    segs.push({
+      p0, p1, p2, p3,
+      // cubic bezier control points for this Catmull-Rom segment
+      c1: { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 },
+      c2: { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 },
+    });
+  }
+  return segs;
+};
+
+const cubicPoint = (p0, c1, c2, p1, t) => {
+  const u = 1 - t;
+  return {
+    x: u*u*u*p0.x + 3*u*u*t*c1.x + 3*u*t*t*c2.x + t*t*t*p1.x,
+    y: u*u*u*p0.y + 3*u*u*t*c1.y + 3*u*t*t*c2.y + t*t*t*p1.y,
+  };
+};
+
+const sampleSegments = (segs, stepPx = 3) => {
+  const pts = [];
+  const cum = [0];
+  let total = 0;
+  segs.forEach((s) => {
+    const segLen = Math.hypot(s.p2.x - s.p1.x, s.p2.y - s.p1.y);
+    const steps = Math.max(4, Math.round(segLen / stepPx));
+    for (let i = (pts.length === 0 ? 0 : 1); i <= steps; i++) {
+      const p = cubicPoint(s.p1, s.c1, s.c2, s.p2, i / steps);
+      const prev = pts[pts.length - 1];
+      if (prev) total += Math.hypot(p.x - prev.x, p.y - prev.y);
+      pts.push(p);
+      cum.push(total);
+    }
+  });
+  return { pts, cum, total };
+};
+
+const pointAtLength = (samples, len) => {
+  const { pts, cum, total } = samples;
+  const clamped = Math.max(0, Math.min(total, len));
+  let lo = 0;
+  let hi = cum.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] < clamped) lo = mid + 1; else hi = mid;
+  }
+  const i = Math.max(1, lo);
+  const p0 = pts[i - 1];
+  const p1 = pts[i];
+  const segLen = Math.max(0.0001, cum[i] - cum[i - 1]);
+  const t = (clamped - cum[i - 1]) / segLen;
+  const x = p0.x + (p1.x - p0.x) * t;
+  const y = p0.y + (p1.y - p0.y) * t;
+  // tangent from nearby samples: slope (lean) + travel direction (facing)
+  const a = pts[Math.max(0, i - 3)];
+  const b = pts[Math.min(pts.length - 1, i + 3)];
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lean = Math.max(-18, Math.min(18, Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI));
+  return { x, y, lean, facing: dx < 0 ? -1 : 1 };
+};
+
+const buildPathD = (segs) => segs.map((s, i) =>
+  `${i === 0 ? `M ${s.p1.x.toFixed(1)} ${s.p1.y.toFixed(1)}` : ''} C ${s.c1.x.toFixed(1)} ${s.c1.y.toFixed(1)}, ${s.c2.x.toFixed(1)} ${s.c2.y.toFixed(1)}, ${s.p2.x.toFixed(1)} ${s.p2.y.toFixed(1)}`
+).join(' ');
 
 // Map of icon components for timeline
 const iconMap = {
@@ -134,6 +212,8 @@ export default function App() {
   const [activeView, setActiveView] = useState('profile');
   const [activeModal, setActiveModal] = useState(null); // 'download' only (download dialog)
   const [selectedProject, setSelectedProject] = useState(null);
+  const [flippingProject, setFlippingProject] = useState(null); // project card mid-360° flip
+  const flipTimer = useRef(null);
   const [selectedStep, setSelectedStep] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -148,61 +228,168 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // --- Walking person on the Journey timeline ---
-  // The person stands on the timeline axis at the current step (idle bob).
-  // Tapping a step makes them walk along the axis to it — in that step's
-  // colour, with a dotted trail — and only then does the detail page open.
+  // --- Walking person on the winding Journey route ---
+  // The person stands on the road at the current stop (idle bob).
+  // Tapping a stop makes them walk ALONG the road to it — following its
+  // curves, leaning into the slope, in that stop's colour, with a dotted
+  // trail drawn on the road behind them — and only then the detail opens.
   const stepLeft = (i) => ((i + 0.5) / journeySteps.length) * 100;
   const [walker, setWalker] = useState({
     step: 0,
-    left: stepLeft(0),
+    x: 0,
+    y: 0,
+    angle: 0,
     color: journeySteps[0].color,
     walking: false,
     facing: 1,
-    trail: null, // { left, width } in % of the timeline canvas
     duration: 700,
   });
+  const [route, setRoute] = useState({ d: '', w: 0, h: 0, pts: [], ready: false });
   const walkerStepRef = useRef(0);
   const walkerTimer = useRef(null);
+  const walkerRaf = useRef(null);
+  const walkerLenRef = useRef(0);
   const walkerElRef = useRef(null);
+  const walkerFlipRef = useRef(null);
   const timelineViewportRef = useRef(null);
   const timelineCanvasRef = useRef(null);
+  const routeDataRef = useRef(null); // { samples, total, nodeLens, pts }
+  const trailPathRef = useRef(null);
   const nodeRefs = useRef({});
 
-  // Real centre of a timeline node, in % of the canvas width.
-  const nodeCenterPercent = (stepId) => {
-    const el = nodeRefs.current[stepId];
+  // Measure the real node centres and (re)build the winding road through
+  // them. Returns the route data, or null if the timeline isn't laid out.
+  const layoutRoute = () => {
     const canvas = timelineCanvasRef.current;
-    if (!el || !canvas) {
-      const idx = journeySteps.findIndex((s) => s.step === stepId);
-      return stepLeft(idx === -1 ? 0 : idx);
-    }
-    const er = el.getBoundingClientRect();
+    if (!canvas) return null;
     const cr = canvas.getBoundingClientRect();
-    return ((er.left + er.width / 2 - cr.left) / cr.width) * 100;
+    if (cr.width < 10 || cr.height < 10) return null;
+    const pts = journeySteps.map((s) => {
+      const el = nodeRefs.current[s.step];
+      if (!el) return null;
+      const er = el.getBoundingClientRect();
+      return {
+        x: er.left + er.width / 2 - cr.left,
+        y: er.top + er.height / 2 - cr.top,
+      };
+    });
+    if (pts.some((p) => !p)) return null;
+    // Gentle S-curves: wave midpoints between stops, alternating up/down,
+    // plus a short lead-in / lead-out so the road starts and ends cleanly.
+    const wave = 18;
+    const all = [{ x: pts[0].x - 26, y: pts[0].y }];
+    pts.forEach((p, i) => {
+      all.push(p);
+      if (i < pts.length - 1) {
+        const nx = pts[i + 1];
+        all.push({ x: (p.x + nx.x) / 2, y: p.y + (i % 2 === 0 ? -wave : wave) });
+      }
+    });
+    all.push({ x: pts[pts.length - 1].x + 26, y: pts[pts.length - 1].y });
+    const segs = catmullRomSegments(all);
+    const samples = sampleSegments(segs, 3);
+    const nodeLens = pts.map((p) => {
+      let best = 0;
+      let bestD = Infinity;
+      samples.pts.forEach((sp, idx) => {
+        const d = (sp.x - p.x) ** 2 + (sp.y - p.y) ** 2;
+        if (d < bestD) { bestD = d; best = idx; }
+      });
+      return samples.cum[best];
+    });
+    const data = { samples, total: samples.total, nodeLens, pts };
+    routeDataRef.current = data;
+    setRoute({ d: buildPathD(segs), w: Math.round(cr.width), h: Math.round(cr.height), pts, ready: true });
+    return data;
   };
 
-  // Where the walker is standing right now (visual position, not the target).
-  const currentWalkerPercent = () => {
+  // Put the walker (and its trail) exactly at one arc-length on the road.
+  const positionWalkerAt = (len, data) => {
     const el = walkerElRef.current;
-    const canvas = timelineCanvasRef.current;
-    if (!el || !canvas) return stepLeft(walkerStepRef.current);
-    const er = el.getBoundingClientRect();
-    const cr = canvas.getBoundingClientRect();
-    const pct = ((er.left + er.width / 2 - cr.left) / cr.width) * 100;
-    return Math.max(0, Math.min(100, pct));
+    if (!el || !data) return null;
+    const pt = pointAtLength(data.samples, len);
+    el.style.left = `${pt.x.toFixed(1)}px`;
+    el.style.top = `${pt.y.toFixed(1)}px`;
+    el.style.transform = `translate(-50%, calc(-100% + 8px)) rotate(${pt.lean.toFixed(1)}deg)`;
+    if (walkerFlipRef.current) {
+      walkerFlipRef.current.style.transform = pt.facing < 0 ? 'scaleX(-1)' : 'none';
+    }
+    return pt;
   };
 
-  // Cleanup any pending walker navigation on unmount
+  // Dotted trail on the road between two arc-lengths (walk start → now).
+  const drawTrail = (data, fromLen, toLen, color) => {
+    const trail = trailPathRef.current;
+    if (!trail || !data) return;
+    const lo = Math.min(fromLen, toLen);
+    const hi = Math.max(fromLen, toLen);
+    if (hi - lo < 6) { trail.setAttribute('d', ''); return; }
+    const pts = data.samples.pts.filter((_, idx) => data.samples.cum[idx] >= lo && data.samples.cum[idx] <= hi);
+    if (pts.length < 2) { trail.setAttribute('d', ''); return; }
+    trail.setAttribute('d', pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '));
+    trail.setAttribute('stroke', color);
+    trail.style.opacity = '1';
+  };
+
+  const clearTrail = () => {
+    const trail = trailPathRef.current;
+    if (trail) { trail.setAttribute('d', ''); trail.style.opacity = '0'; }
+  };
+
+  // Stand the walker on its current stop (used on open / resize).
+  const snapWalkerToStep = (idx, data) => {
+    const d = data || routeDataRef.current || layoutRoute();
+    if (!d) return;
+    const len = d.nodeLens[idx];
+    walkerLenRef.current = len;
+    const pt = positionWalkerAt(len, d);
+    if (pt) setWalker((w) => ({ ...w, step: idx, x: pt.x, y: pt.y, angle: pt.lean, facing: pt.facing, walking: false }));
+  };
+
+  // Cleanup any pending walker navigation / project flip on unmount
   useEffect(() => () => {
     if (walkerTimer.current) clearTimeout(walkerTimer.current);
+    if (walkerRaf.current) cancelAnimationFrame(walkerRaf.current);
+    if (flipTimer.current) clearTimeout(flipTimer.current);
   }, []);
 
-  // Snap the walker onto the real node position whenever the Journey page opens
+  // Lay the road and stand the walker on its stop whenever Journey opens,
+  // and re-lay it when the window resizes or fonts settle (card heights
+  // move the stops). If a walk is running, finish it by opening the page.
   useEffect(() => {
     if (activeView !== 'journey') return;
-    const pct = nodeCenterPercent(journeySteps[walkerStepRef.current].step);
-    setWalker((w) => ({ ...w, left: pct }));
+    let raf = 0;
+    const doLayout = () => {
+      const data = layoutRoute();
+      if (data) snapWalkerToStep(walkerStepRef.current, data);
+    };
+    // Wait out the entrance animations (columns float in for up to 1.0s
+    // under a perspective transform, which distorts measured positions)
+    // before measuring the stops — otherwise the road drifts off the nodes.
+    raf = requestAnimationFrame(() => setTimeout(doLayout, 1100));
+    const onResize = () => {
+      if (walker.walking) {
+        if (walkerRaf.current) cancelAnimationFrame(walkerRaf.current);
+        if (walkerTimer.current) clearTimeout(walkerTimer.current);
+        const item = journeySteps[walkerStepRef.current];
+        if (item) openJourneyStep(item);
+        return;
+      }
+      doLayout();
+    };
+    let resizeTimer = null;
+    const onResizeDebounced = () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(onResize, 150);
+    };
+    window.addEventListener('resize', onResizeDebounced);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => doLayout());
+    return () => {
+      cancelAnimationFrame(raf);
+      if (resizeTimer) clearTimeout(resizeTimer);
+      window.removeEventListener('resize', onResizeDebounced);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeView]);
 
   const handleStepClick = (item) => {
@@ -211,44 +398,62 @@ export default function App() {
     // Reduced motion: no walk, open the detail page at once
     if (prefersReducedMotion) {
       walkerStepRef.current = idx;
-      setWalker((w) => ({
-        ...w, step: idx, left: nodeCenterPercent(item.step), color: item.color, walking: false, trail: null,
-      }));
+      const data = routeDataRef.current || layoutRoute();
+      if (data) snapWalkerToStep(idx, data);
+      setWalker((w) => ({ ...w, step: idx, color: item.color, walking: false }));
       openJourneyStep(item);
       return;
     }
     if (walkerTimer.current) clearTimeout(walkerTimer.current);
-    const fromPct = currentWalkerPercent();
-    const toPct = nodeCenterPercent(item.step);
+    if (walkerRaf.current) cancelAnimationFrame(walkerRaf.current);
+    const data = routeDataRef.current || layoutRoute();
+    if (!data) { openJourneyStep(item); return; } // road unknown: just open
+    const fromLen = walkerLenRef.current;
+    const toLen = data.nodeLens[idx];
     // Already standing there: open at once
-    if (Math.abs(toPct - fromPct) < 0.5) {
+    if (Math.abs(toLen - fromLen) < 4) {
       openJourneyStep(item);
       return;
     }
-    const dist = Math.abs(idx - walkerStepRef.current);
-    const duration = Math.min(900, Math.max(550, 380 + dist * 120));
+    const dist = Math.abs(toLen - fromLen);
+    const duration = Math.min(1000, Math.max(550, 300 + dist * 0.55));
     walkerStepRef.current = idx;
-    setWalker({
-      step: idx,
-      left: toPct,
-      color: item.color,
-      walking: true,
-      facing: toPct >= fromPct ? 1 : -1,
-      trail: { left: Math.min(fromPct, toPct), width: Math.abs(toPct - fromPct) },
-      duration,
-    });
-    // On narrow screens the timeline scrolls: bring the target step into view
+    setWalker((w) => ({ ...w, step: idx, color: item.color, walking: true, duration }));
+    // On narrow screens the timeline scrolls: bring the target stop into view
     const vp = timelineViewportRef.current;
     const canvas = timelineCanvasRef.current;
     if (vp && canvas) {
       const targetX = ((idx + 0.5) / journeySteps.length) * canvas.scrollWidth;
       vp.scrollTo({ left: Math.max(0, targetX - vp.clientWidth / 2), behavior: 'smooth' });
     }
-    // Walk first, detail page after — always navigates, even if state glitches
-    walkerTimer.current = setTimeout(() => {
-      setWalker((w) => ({ ...w, walking: false, trail: { left: toPct, width: 0 } }));
+    // Walk the road first, detail page after — always navigates, even if
+    // the animation stalls (safety timer below).
+    const finish = () => {
+      if (walkerRaf.current) cancelAnimationFrame(walkerRaf.current);
+      walkerRaf.current = null;
+      if (walkerTimer.current) clearTimeout(walkerTimer.current);
+      walkerLenRef.current = toLen;
+      const pt = positionWalkerAt(toLen, data);
+      setWalker((w) => ({ ...w, walking: false, x: pt ? pt.x : w.x, y: pt ? pt.y : w.y, angle: pt ? pt.lean : w.angle }));
+      clearTrail();
       openJourneyStep(item);
-    }, duration);
+    };
+    const start = performance.now();
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const len = fromLen + (toLen - fromLen) * easeInOut(t);
+      walkerLenRef.current = len;
+      positionWalkerAt(len, data);
+      drawTrail(data, fromLen, len, item.color);
+      if (t < 1) {
+        walkerRaf.current = requestAnimationFrame(tick);
+      } else {
+        finish();
+      }
+    };
+    walkerRaf.current = requestAnimationFrame(tick);
+    walkerTimer.current = setTimeout(finish, duration + 400);
   };
 
   const go = (fn) => {
@@ -263,10 +468,26 @@ export default function App() {
   };
 
   const openProject = (p) => {
+    // A flip is already running: first click wins, later clicks are ignored
+    if (flippingProject) return;
+    // Reduced motion: no flip, open the detail page at once
+    if (prefersReducedMotion) {
+      sound.click();
+      setSelectedProject(p);
+      setActiveView('projectDetail');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     sound.click();
-    setSelectedProject(p);
-    setActiveView('projectDetail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setFlippingProject(p.id);
+    // One smooth full 360° flip, then the detail page — always navigates,
+    // even if the animation glitches (the timer, not the animation, drives it)
+    flipTimer.current = setTimeout(() => {
+      setFlippingProject(null);
+      setSelectedProject(p);
+      setActiveView('projectDetail');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 700);
   };
 
   const openJourneyStep = (item) => {
@@ -594,43 +815,58 @@ export default function App() {
             </div>
             <h1 className="journey-main-title">MY JOURNEY</h1>
             <p className="journey-subtitle">
-              Every step is a part of my growth, learning and achievements. Tap any card to open its full page.
+              Every step is a part of my growth, learning and achievements. Follow the road and tap any stop to open its full page.
             </p>
           </header>
 
-          {/* Horizontal Alternating Timeline Canvas */}
+          {/* Winding road timeline — stops sit on one road band with room
+              between them; the road is drawn through the real stop centres */}
           <div className="timeline-viewport" ref={timelineViewportRef}>
             <div className="timeline-canvas" ref={timelineCanvasRef}>
-              {/* Central Horizontal Colored Line */}
-              <div className="timeline-horizontal-axis" />
-
-              {/* Dotted trail left behind while the person walks */}
-              <div
-                className="walker-trail"
+              {/* The winding road: sandy bed, coloured dotted centre line */}
+              <svg
+                className="route-svg"
+                width={route.w || 0}
+                height={route.h || 0}
+                viewBox={route.ready ? `0 0 ${route.w} ${route.h}` : '0 0 100 100'}
                 aria-hidden="true"
-                style={{
-                  left: `${walker.trail ? walker.trail.left : walker.left}%`,
-                  width: `${walker.trail ? walker.trail.width : 0}%`,
-                  opacity: walker.walking ? 1 : 0,
-                  borderColor: walker.color,
-                  transition: walker.walking
-                    ? `left ${walker.duration}ms cubic-bezier(0.45,0,0.2,1), width ${walker.duration}ms cubic-bezier(0.45,0,0.2,1), opacity 0.35s ease`
-                    : 'opacity 0.35s ease',
-                }}
-              />
-              {/* Animated walking person standing / strolling on the axis */}
+              >
+                <defs>
+                  <linearGradient id="routeGradient" x1="0" y1="0" x2="1" y2="0">
+                    {journeySteps.map((s, i) => (
+                      <stop key={s.step} offset={`${(i / (journeySteps.length - 1)) * 100}%`} stopColor={s.color} />
+                    ))}
+                  </linearGradient>
+                </defs>
+                {route.ready && (
+                  <>
+                    <path d={route.d} className="route-edge" />
+                    <path d={route.d} className="route-bed" />
+                    <path d={route.d} className="route-centre" />
+                    {/* Dotted trail drawn on the road behind the walker */}
+                    <path ref={trailPathRef} className="route-trail" d="" />
+                    <text x={route.pts[0].x} y={route.pts[0].y + 38} className="route-label" textAnchor="middle">START</text>
+                    <g className="route-flag" transform={`translate(${route.pts[route.pts.length - 1].x}, ${route.pts[route.pts.length - 1].y})`}>
+                      <line x1="0" y1="-8" x2="0" y2="-34" />
+                      <path d="M 0 -34 L 16 -29 L 0 -24 Z" />
+                    </g>
+                  </>
+                )}
+              </svg>
+              {/* Animated walking person standing / strolling on the road */}
               <div
                 ref={walkerElRef}
                 className={`walker ${walker.walking ? 'is-walking' : 'is-idle'}`}
                 aria-hidden="true"
                 style={{
-                  left: `${walker.left}%`,
-                  transition: walker.walking
-                    ? `left ${walker.duration}ms cubic-bezier(0.45,0,0.2,1)`
-                    : 'none',
+                  left: `${walker.x}px`,
+                  top: `${walker.y}px`,
+                  transform: `translate(-50%, calc(-100% + 8px)) rotate(${walker.angle}deg)`,
+                  opacity: route.ready ? 1 : 0,
                 }}
               >
                 <div
+                  ref={walkerFlipRef}
                   className="walker-flip"
                   style={{ transform: walker.facing < 0 ? 'scaleX(-1)' : 'none' }}
                 >
@@ -638,9 +874,9 @@ export default function App() {
                 </div>
               </div>
 
-              {/* The 6 Sequential Milestone Steps */}
+              {/* The 6 Sequential Milestone Stops (aligned on the road band) */}
               <div className="timeline-steps-grid">
-                {journeySteps.map((item) => {
+                {journeySteps.map((item, i) => {
                   const isTop = item.position === 'top';
 
                   return (
@@ -656,20 +892,22 @@ export default function App() {
                     >
                       {/* CARD (Positioned Top if isTop) */}
                       {isTop && (
-                        <div className="journey-card-wrapper card-top">
+                        <div className="journey-card-wrapper card-top timeline-anim" style={{ gridColumn: i + 1, animationDelay: `${i * 0.08}s` }}>
                           <JourneyCard item={item} />
                           {/* Vertical Connector Line UP */}
                           <div className="connector-vertical conn-up" style={{ backgroundColor: item.color }} />
                         </div>
                       )}
 
-                      {/* CIRCULAR TIMELINE NODE ON THE AXIS */}
+                      {/* CIRCULAR TIMELINE NODE ON THE ROAD */}
                       <div
                         ref={(el) => { if (el) nodeRefs.current[item.step] = el; }}
-                        className="timeline-node-circle"
+                        className="timeline-node-circle timeline-anim"
                         style={{
+                          gridColumn: i + 1,
                           borderColor: item.color,
-                          color: item.textColor
+                          color: item.textColor,
+                          animationDelay: `${i * 0.08}s`
                         }}
                       >
                         <span>{item.step}</span>
@@ -677,7 +915,7 @@ export default function App() {
 
                       {/* CARD (Positioned Bottom if !isTop) */}
                       {!isTop && (
-                        <div className="journey-card-wrapper card-bottom">
+                        <div className="journey-card-wrapper card-bottom timeline-anim" style={{ gridColumn: i + 1, animationDelay: `${i * 0.08}s` }}>
                           {/* Vertical Connector Line DOWN */}
                           <div className="connector-vertical conn-down" style={{ backgroundColor: item.color }} />
                           <JourneyCard item={item} />
@@ -859,7 +1097,7 @@ export default function App() {
             {projects.map((p, idx) => (
               <article
                 key={p.id}
-                className="project-card tilt-3d"
+                className={`project-card tilt-3d${flippingProject === p.id ? ' is-flipping' : ''}`}
                 {...tiltProps(6)}
                 onClick={() => openProject(p)}
                 role="button"
@@ -1033,7 +1271,9 @@ export default function App() {
                 style={{ animationDelay: `${Math.min(idx, 5) * 0.06}s` }}
               >
                 <div className="cert-card-top">
-                  <span className="cert-card-icon">🏅</span>
+                  <span className="cert-card-icon" title={c.issuer}>
+                    <IssuerLogo issuer={c.issuerKey} size={26} />
+                  </span>
                   <span className="cert-card-date">{c.date}</span>
                 </div>
                 <h3 className="cert-card-title">{c.title}</h3>
@@ -1063,6 +1303,9 @@ export default function App() {
           </div>
 
           <header className="detail-hero">
+            <span className="detail-issuer-logo" title={selectedCert.issuer}>
+              <IssuerLogo issuer={selectedCert.issuerKey} size={40} />
+            </span>
             <span className="detail-kicker">CERTIFICATION • {selectedCert.date}</span>
             <h1 className="detail-title">{selectedCert.title}</h1>
             <p className="detail-subtitle">{selectedCert.issuer}</p>
@@ -1073,6 +1316,38 @@ export default function App() {
               <h2 className="detail-section-title">What it covers</h2>
               <p className="detail-text">{selectedCert.whatItCovers}</p>
             </section>
+
+            {selectedCert.certificateFile && (
+              <section className="detail-section">
+                <h2 className="detail-section-title">Certificate</h2>
+                <div className="cert-viewer">
+                  {selectedCert.certificateFile.endsWith('.pdf') ? (
+                    <iframe
+                      src={selectedCert.certificateFile}
+                      title={`${selectedCert.title} — certificate`}
+                      className="cert-viewer-frame"
+                    />
+                  ) : (
+                    <a href={selectedCert.certificateFile} target="_blank" rel="noreferrer" title="Open full size">
+                      <img
+                        src={selectedCert.certificateFile}
+                        alt={`${selectedCert.title} — certificate`}
+                        className="cert-viewer-img"
+                      />
+                    </a>
+                  )}
+                  <a
+                    href={selectedCert.certificateFile}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="detail-link-btn secondary"
+                  >
+                    <ExternalLink size={15} />
+                    <span>Open full size</span>
+                  </a>
+                </div>
+              </section>
+            )}
 
             <section className="detail-section">
               <h2 className="detail-section-title">Issued by</h2>

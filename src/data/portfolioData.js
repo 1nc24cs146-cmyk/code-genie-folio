@@ -496,9 +496,15 @@ export const projects = [
 ];
 
 export const certifications = [
+  // certificateFile (optional): path to the REAL certificate document
+  // (image or PDF) under public/certs/ — e.g. 'certs/microsoft-ai-agents.jpg'.
+  // Shown as a full viewer on the cert detail page when set. None of the
+  // 11 certs has a file yet (searched repo, workspace and media library,
+  // Nov 2026) — send the files and add the path here; nothing is faked.
   {
     title: 'Microsoft Applied Skills: AI Research Agents',
     issuer: 'Microsoft — Generate Reports with AI Research Agents',
+    issuerKey: 'microsoft',
     date: '2025',
     whatItCovers: 'Building agents that research a topic and generate structured reports with AI.',
     credentialUrl: 'https://learn.microsoft.com/'
@@ -506,6 +512,7 @@ export const certifications = [
   {
     title: 'Microsoft GitHub Copilot',
     issuer: 'Microsoft Learn — GitHub Copilot',
+    issuerKey: 'github',
     date: '2025',
     whatItCovers: 'AI pair programming — completions, chat and agent mode in the editor.',
     credentialUrl: 'https://learn.microsoft.com/'
@@ -513,6 +520,7 @@ export const certifications = [
   {
     title: 'Oracle Java Fundamentals',
     issuer: 'Oracle Academy — Java Fundamentals',
+    issuerKey: 'oracle',
     date: '2024',
     whatItCovers: 'Core Java: syntax, object-oriented programming, collections and JVM basics.',
     credentialUrl: 'https://academy.oracle.com/'
@@ -520,6 +528,7 @@ export const certifications = [
   {
     title: 'Red Hat Java EE (AD183)',
     issuer: 'Red Hat Academy — Java EE',
+    issuerKey: 'redhat',
     date: '2024',
     whatItCovers: 'Enterprise Java: building and deploying Java EE applications.',
     credentialUrl: 'https://www.redhat.com/'
@@ -527,6 +536,7 @@ export const certifications = [
   {
     title: 'Oracle Applied Database Systems 23ai',
     issuer: 'Oracle Academy — Database Systems',
+    issuerKey: 'oracle',
     date: '2024',
     whatItCovers: 'Applied database systems: SQL, modelling and Oracle Database 23ai.',
     credentialUrl: 'https://academy.oracle.com/'
@@ -534,6 +544,7 @@ export const certifications = [
   {
     title: 'MongoDB CRUD Operations',
     issuer: 'MongoDB Inc — Proof of Completion',
+    issuerKey: 'mongodb',
     date: '2024',
     whatItCovers: 'Creating, reading, updating and deleting documents in MongoDB.',
     credentialUrl: 'https://university.mongodb.com/'
@@ -541,6 +552,7 @@ export const certifications = [
   {
     title: 'Google Cloud GenAI Studio',
     issuer: 'Simplilearn — Generative AI Studio',
+    issuerKey: 'googlecloud',
     date: '2024',
     whatItCovers: 'Generative AI on Google Cloud: prompting, tuning and deploying GenAI apps.',
     credentialUrl: 'https://cloud.google.com/'
@@ -548,6 +560,7 @@ export const certifications = [
   {
     title: 'Cisco Python Essentials 1',
     issuer: 'Cisco Networking — Python Institute',
+    issuerKey: 'cisco',
     date: '2024',
     whatItCovers: 'Python fundamentals: syntax, data types, control flow and functions.',
     credentialUrl: 'https://www.cisco.com/'
@@ -555,6 +568,7 @@ export const certifications = [
   {
     title: 'Red Hat Python (AD141)',
     issuer: 'Red Hat Academy — Python',
+    issuerKey: 'redhat',
     date: '2024',
     whatItCovers: 'Python programming for automation and application development.',
     credentialUrl: 'https://www.redhat.com/'
@@ -562,6 +576,7 @@ export const certifications = [
   {
     title: 'CodeChef — 500+ Problems Solved',
     issuer: 'CodeChef Pro — 500 Difficulty Rating',
+    issuerKey: 'codechef',
     date: '2024',
     whatItCovers: 'Competitive programming: 500+ problems solved on CodeChef.',
     credentialUrl: 'https://www.codechef.com/'
@@ -569,6 +584,7 @@ export const certifications = [
   {
     title: 'LeetCode Problem Solver',
     issuer: 'LeetCode — Data Structures & DSA',
+    issuerKey: 'leetcode',
     date: '2024',
     whatItCovers: 'Data structures and algorithms problem solving on LeetCode.',
     credentialUrl: 'https://leetcode.com/u/Nitin_810'

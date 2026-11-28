@@ -595,7 +595,7 @@ html, body {
   padding: 20px 10px 40px 10px;
   flex: 1;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
 }
 
@@ -613,58 +613,112 @@ html, body {
 
 .timeline-canvas {
   position: relative;
-  min-width: 1260px;
-  max-width: 1380px;
+  min-width: 1560px;
+  max-width: 1700px;
   width: 100%;
+  margin: 0 auto;
   padding: 30px 0;
 }
 
-/* Central Continuous Colored Axis Line */
-.timeline-horizontal-axis {
+/* ==========================================================
+   THE WINDING ROAD — an SVG path through the real stop centres:
+   soft sandy bed with a coloured dotted centre line, a START
+   label at the first stop and a flag at the last. Sits behind
+   the cards and nodes; never blocks clicks (pointer-events: none).
+   ========================================================== */
+.route-svg {
   position: absolute;
-  top: 50%;
-  left: 20px;
-  right: 20px;
-  height: 3px;
-  transform: translateY(-50%);
-  background: linear-gradient(
-    90deg,
-    #F97316 0%,
-    #F97316 16%,
-    #06B6D4 17%,
-    #06B6D4 33%,
-    #3B82F6 34%,
-    #3B82F6 50%,
-    #EC4899 51%,
-    #EC4899 67%,
-    #8B5CF6 68%,
-    #8B5CF6 83%,
-    #84CC16 84%,
-    #84CC16 100%
-  );
-  border-radius: 9999px;
+  inset: 0;
   z-index: 1;
+  pointer-events: none;
+  overflow: visible;
 }
 
-/* 6 Equal Step Columns */
+.route-edge {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.07);
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route-bed {
+  fill: none;
+  stroke: #E9E1CC;
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route-centre {
+  fill: none;
+  stroke: url(#routeGradient);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 12;
+}
+
+.route-trail {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 10;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.route-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  fill: #A39B85;
+}
+
+.route-flag line {
+  stroke: #65A30D;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.route-flag path {
+  fill: #84CC16;
+}
+
+/* 6 Spaced-Out Stop Columns — one aligned road band (row 2) with the
+   cards alternating above (row 1) and below (row 3), so every stop
+   sits on the road with clear, comfortable gaps between them. */
 .timeline-steps-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 16px;
+  grid-template-rows: auto 38px auto;
+  column-gap: 32px;
+  row-gap: 0;
   position: relative;
   z-index: 2;
-  align-items: center;
+  align-items: stretch;
 }
 
 .timeline-step-column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
+  display: contents;
 }
 
-/* Circular Node Badges on Axis Line */
+.col-top .journey-card-wrapper {
+  grid-row: 1;
+  align-self: end;
+}
+
+.col-bottom .journey-card-wrapper {
+  grid-row: 3;
+  align-self: start;
+}
+
+/* Circular Node Badges on the Road */
 .timeline-node-circle {
+  grid-row: 2;
+  justify-self: center;
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -681,7 +735,7 @@ html, body {
   transition: transform 0.2s ease;
 }
 
-.timeline-step-column:hover .timeline-node-circle {
+.timeline-node-circle:hover {
   transform: scale(1.1);
 }
 
@@ -722,7 +776,7 @@ html, body {
 /* The 6 Milestone Cards */
 .journey-card {
   width: 100%;
-  max-width: 260px;
+  max-width: 240px;
   min-height: 250px;
   background: #ffffff;
   border-radius: 18px;
@@ -1386,6 +1440,27 @@ html, body {
   box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.2);
 }
 
+/* ---- Click a project: one smooth full 360° flip, then the detail opens.
+   Same 3D language as the hero's float-in (perspective + spring ease).
+   The timer in App.jsx — not the animation — drives the navigation, so
+   the detail page always opens even if the animation glitches. ---- */
+.project-card.is-flipping {
+  animation: cardFlip360 0.7s cubic-bezier(0.45, 0, 0.2, 1) both;
+  will-change: transform;
+}
+
+@keyframes cardFlip360 {
+  0% { transform: perspective(900px) rotateY(0deg) scale(1); }
+  50% { transform: perspective(900px) rotateY(180deg) scale(0.94); }
+  100% { transform: perspective(900px) rotateY(360deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card.is-flipping {
+    animation: none !important;
+  }
+}
+
 .project-card-img-wrap {
   position: relative;
   height: 168px;
@@ -1699,7 +1774,53 @@ html, body {
 }
 
 .cert-card-icon {
-  font-size: 1.5rem;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cert-card-icon svg {
+  display: block;
+}
+
+/* Issuer logo in the corner of the cert detail page */
+.detail-hero {
+  position: relative;
+}
+
+.detail-issuer-logo {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-issuer-logo svg {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .detail-issuer-logo {
+    width: 44px;
+    height: 44px;
+    top: 18px;
+    right: 18px;
+  }
 }
 
 .cert-card-date {
@@ -1731,6 +1852,33 @@ html, body {
   color: #4b5563;
   flex: 1;
   margin-bottom: 12px;
+}
+
+/* ---- Certificate document viewer (shows only when a real file exists) ---- */
+.cert-viewer-img {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+}
+
+.cert-viewer-frame {
+  width: 100%;
+  height: 640px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.cert-viewer .detail-link-btn {
+  margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+  .cert-viewer-frame {
+    height: 420px;
+  }
 }
 
 /* ---- Contact page ---- */
@@ -1853,14 +2001,9 @@ html, body {
 .profile-left-col > *:nth-child(4) { animation-delay: 0.24s; }
 .profile-left-col > *:nth-child(5) { animation-delay: 0.32s; }
 
-.timeline-step-column {
+.timeline-anim {
   animation: floatIn3d 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.timeline-step-column:nth-child(2) { animation-delay: 0.08s; }
-.timeline-step-column:nth-child(3) { animation-delay: 0.16s; }
-.timeline-step-column:nth-child(4) { animation-delay: 0.24s; }
-.timeline-step-column:nth-child(5) { animation-delay: 0.32s; }
-.timeline-step-column:nth-child(6) { animation-delay: 0.4s; }
 
 /* ---- Touch / small screens: no tilt, plain fade-up only ---- */
 @media (hover: none), (pointer: coarse), (max-width: 640px) {
@@ -1878,7 +2021,7 @@ html, body {
   .projects-grid > *,
   .certs-grid > *,
   .profile-left-col > *,
-  .timeline-step-column {
+  .timeline-anim {
     animation-name: fadeIn;
   }
 }
@@ -1892,7 +2035,7 @@ html, body {
   .projects-grid > *,
   .certs-grid > *,
   .profile-left-col > *,
-  .timeline-step-column {
+  .timeline-anim {
     animation: none !important;
     transform: none !important;
     transition: none !important;
@@ -1900,22 +2043,24 @@ html, body {
 }
 
 /* ==========================================================
-   WALKING PERSON ON THE JOURNEY TIMELINE
-   Pure CSS/SVG walker: strolls along the axis to the tapped
-   step (coloured in that step's colour, dotted trail behind),
-   then the detail page opens. Idle bob when standing.
+   WALKING PERSON ON THE WINDING JOURNEY ROAD
+   Pure CSS/SVG walker: strolls along the road to the tapped
+   stop (coloured in that stop's colour, dotted trail on the road
+   behind), then the detail page opens. Idle bob when standing.
    No images, no dependencies. Never blocks card clicks
    (pointer-events: none) and never touches the nav bar.
    ========================================================== */
 .walker {
   position: absolute;
-  top: 50%;
-  left: 8.3333%;
+  top: 0;
+  left: 0;
   z-index: 6;
   width: 46px;
   height: 70px;
   transform: translate(-50%, calc(-100% + 8px));
+  transform-origin: 50% 100%;
   pointer-events: none;
+  transition: opacity 0.4s ease;
 }
 
 .walker-flip {
@@ -1928,17 +2073,6 @@ html, body {
   height: 100%;
   display: block;
   overflow: visible;
-}
-
-/* Dotted trail drawn on the axis behind the walker */
-.walker-trail {
-  position: absolute;
-  top: 50%;
-  height: 0;
-  border-top: 3px dotted #111111;
-  transform: translateY(-50%);
-  z-index: 4;
-  pointer-events: none;
 }
 
 /* ---- Walk cycle: legs/arms swing in opposite phase, body bobs ---- */
@@ -2002,8 +2136,5 @@ html, body {
   .walker,
   .walker * {
     animation: none !important;
-  }
-  .walker-trail {
-    display: none;
   }
 }
