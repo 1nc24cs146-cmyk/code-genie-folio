@@ -7,7 +7,7 @@ import {
   Award,
   Download,
   Send,
-  LayoutGrid,
+  Menu,
   ArrowLeft,
   X,
   ExternalLink,
@@ -20,7 +20,9 @@ import {
   Sparkles,
   Mail,
   CheckCircle2,
-  Briefcase
+  Briefcase,
+  Phone,
+  Globe
 } from 'lucide-react';
 import {
   portfolioInfo,
@@ -86,27 +88,54 @@ const iconMap = {
 };
 
 export default function App() {
-  // Navigation: 'profile' | 'journey'
+  // Full-page navigation: profile | journey | journeyDetail | about |
+  // projects | projectDetail | certifications | certDetail | contact
   const [activeView, setActiveView] = useState('profile');
-  const [activeModal, setActiveModal] = useState(null); // 'philosophy' | 'projects' | 'certifications' | 'contact' | 'download' | 'menu'
-  const [activeProjectModal, setActiveProjectModal] = useState(null);
+  const [activeModal, setActiveModal] = useState(null); // 'download' only (download dialog)
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedStep, setSelectedStep] = useState(null);
+  const [selectedCert, setSelectedCert] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Close modals on Escape key
+  // Close the download dialog on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setActiveModal(null);
-        setActiveProjectModal(null);
-      }
+      if (e.key === 'Escape') setActiveModal(null);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const go = (fn) => {
+    fn();
+    setMobileMenuOpen(false);
+  };
+
   const switchView = (view) => {
     sound.click();
     setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openProject = (p) => {
+    sound.click();
+    setSelectedProject(p);
+    setActiveView('projectDetail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openJourneyStep = (item) => {
+    sound.click();
+    setSelectedStep(item);
+    setActiveView('journeyDetail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openCert = (c) => {
+    sound.click();
+    setSelectedCert(c);
+    setActiveView('certDetail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -119,109 +148,155 @@ export default function App() {
 
   const handleDownloadProfile = () => {
     sound.chime();
-    // Opens a sleek download / resume modal or triggers download
     setActiveModal('download');
+  };
+
+  const isNavActive = (...views) => (views.includes(activeView) ? 'active' : '');
+
+  // One timeline card (used for the top and bottom rows of the timeline)
+  const JourneyCard = ({ item }) => {
+    const IconComponent = iconMap[item.icon] || GraduationCap;
+    return (
+      <div
+        className="journey-card clickable tilt-3d"
+        {...tiltProps(7)}
+        onClick={() => openJourneyStep(item)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter') openJourneyStep(item); }}
+        title="Tap to open the full page"
+      >
+        <div className="card-top-row">
+          <span className="card-icon-wrap" style={{ color: item.color }}>
+            <IconComponent size={18} />
+          </span>
+          <span className="card-category-tag" style={{ color: item.textColor }}>
+            {item.step} • {item.category}
+          </span>
+        </div>
+
+        <h3 className="card-main-title">{item.title}</h3>
+        <div className="card-institution">{item.subtitle}</div>
+
+        {item.badge && (
+          <div
+            className="card-badge-pill"
+            style={{
+              backgroundColor: item.badgeBg,
+              color: item.textColor
+            }}
+          >
+            {item.badge}
+          </div>
+        )}
+
+        <p className="card-description">{item.description}</p>
+
+        {item.tags && item.tags.length > 0 && (
+          <div className="card-tags-row">
+            {item.tags.map((tag, tIdx) => (
+              <span key={tIdx} className="tech-chip">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <span className="card-open-hint">Tap to explore →</span>
+      </div>
+    );
   };
 
   return (
     <div className="portfolio-app">
       {/* ==========================================================
-          FLOATING TOP NAVIGATION PILL (Matches Both Screenshots)
+          SCROLLING TOP NAVIGATION BAR (full-width, sticky)
           ========================================================== */}
-      <nav className="top-nav-bar" aria-label="Main Navigation">
-        <div className="nav-pill-container">
-          {/* Home Button */}
+      <header className="top-nav-bar" aria-label="Main Navigation">
+        <div className="nav-inner">
           <button
-            className={`nav-btn home-btn ${activeView === 'profile' ? 'active-home' : ''}`}
-            onClick={() => switchView('profile')}
-            title="Home"
+            className="nav-brand"
+            onClick={() => go(() => switchView('profile'))}
+            title="Nitinkumar Hiremath — Home"
           >
-            <Home size={16} />
-            {activeView === 'profile' && <span>Home</span>}
+            <span className="nav-brand-mark">NH</span>
+            <span className="nav-brand-name">Nitinkumar Hiremath</span>
           </button>
 
-          {/* Journey / Education Button */}
-          <button
-            className={`nav-btn icon-btn ${activeView === 'journey' ? 'active-journey' : ''}`}
-            onClick={() => switchView('journey')}
-            title="My Journey & Education"
-          >
-            <GitFork size={17} />
-          </button>
+          <nav className="nav-links" aria-label="Sections">
+            <button
+              className={`nav-link ${isNavActive('profile')}`}
+              onClick={() => go(() => switchView('profile'))}
+            >
+              Home
+            </button>
+            <button
+              className={`nav-link ${isNavActive('journey', 'journeyDetail')}`}
+              onClick={() => go(() => switchView('journey'))}
+            >
+              Journey
+            </button>
+            <button
+              className={`nav-link ${isNavActive('about')}`}
+              onClick={() => go(() => switchView('about'))}
+            >
+              About
+            </button>
+            <button
+              className={`nav-link ${isNavActive('projects', 'projectDetail')}`}
+              onClick={() => go(() => switchView('projects'))}
+            >
+              Projects
+            </button>
+            <button
+              className={`nav-link ${isNavActive('certifications', 'certDetail')}`}
+              onClick={() => go(() => switchView('certifications'))}
+            >
+              Certifications
+            </button>
+            <button
+              className={`nav-link ${isNavActive('contact')}`}
+              onClick={() => go(() => switchView('contact'))}
+            >
+              Contact
+            </button>
+          </nav>
 
-          {/* Philosophy / Overview */}
-          <button
-            className="nav-btn icon-btn"
-            onClick={() => {
-              sound.click();
-              setActiveModal('philosophy');
-            }}
-            title="Philosophy & Overview"
-          >
-            <Eye size={17} />
-          </button>
-
-          {/* Projects Showcase */}
-          <button
-            className="nav-btn icon-btn"
-            onClick={() => {
-              sound.click();
-              setActiveModal('projects');
-            }}
-            title="Projects"
-          >
-            <Monitor size={17} />
-          </button>
-
-          {/* Certifications */}
-          <button
-            className="nav-btn icon-btn"
-            onClick={() => {
-              sound.click();
-              setActiveModal('certifications');
-            }}
-            title="Certifications & Badges"
-          >
-            <Award size={17} />
-          </button>
-
-          {/* Download Profile / Resume */}
-          <button
-            className="nav-btn icon-btn"
-            onClick={handleDownloadProfile}
-            title="Download Profile (PDF)"
-          >
-            <Download size={17} />
-          </button>
-
-          {/* Contact / Send */}
-          <button
-            className="nav-btn icon-btn"
-            onClick={() => {
-              sound.click();
-              setActiveModal('contact');
-            }}
-            title="Get in Touch"
-          >
-            <Send size={16} />
-          </button>
+          <div className="nav-actions">
+            <button
+              className="nav-resume-btn"
+              onClick={() => go(handleDownloadProfile)}
+              title="Download Resume (PDF)"
+            >
+              <Download size={15} />
+              <span>Resume</span>
+            </button>
+            <button
+              className="nav-hamburger"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
 
-        {/* Top-Right Grid Menu Button */}
-        <button
-          className="grid-menu-btn"
-          onClick={() => {
-            sound.click();
-            setActiveModal('menu');
-          }}
-          title="Overview Menu"
-        >
-          <LayoutGrid size={18} />
-        </button>
-      </nav>
+        {mobileMenuOpen && (
+          <nav className="nav-mobile-menu" aria-label="Mobile sections">
+            <button onClick={() => go(() => switchView('profile'))}>Home</button>
+            <button onClick={() => go(() => switchView('journey'))}>Journey</button>
+            <button onClick={() => go(() => switchView('about'))}>About</button>
+            <button onClick={() => go(() => switchView('projects'))}>Projects</button>
+            <button onClick={() => go(() => switchView('certifications'))}>Certifications</button>
+            <button onClick={() => go(() => switchView('contact'))}>Contact</button>
+            <button onClick={() => go(handleDownloadProfile)}>Download Resume</button>
+          </nav>
+        )}
+      </header>
 
       {/* ==========================================================
-          VIEW 1: PROFILE / HOME PAGE (Screenshot 2)
+          VIEW: PROFILE / HOME PAGE
           ========================================================== */}
       {activeView === 'profile' && (
         <div className="view-container profile-view">
@@ -287,10 +362,11 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Yellow Download Profile Button */}
+              {/* Download Profile Button (themed black pill) */}
               <div className="profile-action-row">
                 <button
-                  className="download-profile-btn"
+                  className="download-profile-btn tilt-3d"
+                  {...tiltProps(5)}
                   onClick={handleDownloadProfile}
                 >
                   <Download size={18} className="download-btn-icon" />
@@ -350,10 +426,10 @@ export default function App() {
       )}
 
       {/* ==========================================================
-          VIEW 2: EDUCATION / "MY JOURNEY" PAGE (Screenshot 1)
+          VIEW: EDUCATION / "MY JOURNEY" PAGE
           ========================================================== */}
       {activeView === 'journey' && (
-        <div className="view-container journey-view">
+        <div className="view-container journey-view page-view">
           {/* Top Actions & Return Home Button */}
           <div className="journey-top-actions">
             <button
@@ -374,7 +450,7 @@ export default function App() {
             </div>
             <h1 className="journey-main-title">MY JOURNEY</h1>
             <p className="journey-subtitle">
-              Every step is a part of my growth, learning and achievements.
+              Every step is a part of my growth, learning and achievements. Tap any card to open its full page.
             </p>
           </header>
 
@@ -387,7 +463,6 @@ export default function App() {
               {/* The 6 Sequential Milestone Steps */}
               <div className="timeline-steps-grid">
                 {journeySteps.map((item) => {
-                  const IconComponent = iconMap[item.icon] || GraduationCap;
                   const isTop = item.position === 'top';
 
                   return (
@@ -404,43 +479,7 @@ export default function App() {
                       {/* CARD (Positioned Top if isTop) */}
                       {isTop && (
                         <div className="journey-card-wrapper card-top">
-                          <div className="journey-card tilt-3d" {...tiltProps(7)}>
-                            <div className="card-top-row">
-                              <span className="card-icon-wrap" style={{ color: item.color }}>
-                                <IconComponent size={18} />
-                              </span>
-                              <span className="card-category-tag" style={{ color: item.textColor }}>
-                                {item.step} • {item.category}
-                              </span>
-                            </div>
-
-                            <h3 className="card-main-title">{item.title}</h3>
-                            <div className="card-institution">{item.subtitle}</div>
-
-                            {item.badge && (
-                              <div
-                                className="card-badge-pill"
-                                style={{
-                                  backgroundColor: item.badgeBg,
-                                  color: item.textColor
-                                }}
-                              >
-                                {item.badge}
-                              </div>
-                            )}
-
-                            <p className="card-description">{item.description}</p>
-
-                            {item.tags && item.tags.length > 0 && (
-                              <div className="card-tags-row">
-                                {item.tags.map((tag, tIdx) => (
-                                  <span key={tIdx} className="tech-chip">
-                                    {tag}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
+                          <JourneyCard item={item} />
                           {/* Vertical Connector Line UP */}
                           <div className="connector-vertical conn-up" style={{ backgroundColor: item.color }} />
                         </div>
@@ -462,43 +501,7 @@ export default function App() {
                         <div className="journey-card-wrapper card-bottom">
                           {/* Vertical Connector Line DOWN */}
                           <div className="connector-vertical conn-down" style={{ backgroundColor: item.color }} />
-                          <div className="journey-card tilt-3d" {...tiltProps(7)}>
-                            <div className="card-top-row">
-                              <span className="card-icon-wrap" style={{ color: item.color }}>
-                                <IconComponent size={18} />
-                              </span>
-                              <span className="card-category-tag" style={{ color: item.textColor }}>
-                                {item.step} • {item.category}
-                              </span>
-                            </div>
-
-                            <h3 className="card-main-title">{item.title}</h3>
-                            <div className="card-institution">{item.subtitle}</div>
-
-                            {item.badge && (
-                              <div
-                                className="card-badge-pill"
-                                style={{
-                                  backgroundColor: item.badgeBg,
-                                  color: item.textColor
-                                }}
-                              >
-                                {item.badge}
-                              </div>
-                            )}
-
-                            <p className="card-description">{item.description}</p>
-
-                            {item.tags && item.tags.length > 0 && (
-                              <div className="card-tags-row">
-                                {item.tags.map((tag, tIdx) => (
-                                  <span key={tIdx} className="tech-chip">
-                                    {tag}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
+                          <JourneyCard item={item} />
                         </div>
                       )}
                     </div>
@@ -511,9 +514,523 @@ export default function App() {
       )}
 
       {/* ==========================================================
-          MODALS & DRAWERS (Projects, Certifications, Bio, etc.)
+          VIEW: JOURNEY DETAIL (full page for one education step)
           ========================================================== */}
-      {activeModal && (
+      {activeView === 'journeyDetail' && selectedStep && (
+        <div className="view-container page-view detail-view">
+          <div className="page-top-actions">
+            <button
+              className="return-home-btn"
+              onClick={() => switchView('journey')}
+              title="Back to My Journey"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Journey</span>
+            </button>
+          </div>
+
+          <header
+            className="detail-hero"
+            style={{
+              '--detail-color': selectedStep.color,
+              '--detail-bg': selectedStep.bgColor,
+              '--detail-badge-bg': selectedStep.badgeBg,
+              '--detail-text': selectedStep.textColor
+            }}
+          >
+            <span className="detail-kicker" style={{ color: selectedStep.textColor }}>
+              {selectedStep.step} • {selectedStep.category} • {selectedStep.years}
+            </span>
+            <h1 className="detail-title">{selectedStep.title}</h1>
+            <p className="detail-subtitle">{selectedStep.subtitle}</p>
+            <span
+              className="detail-badge-pill"
+              style={{ backgroundColor: selectedStep.badgeBg, color: selectedStep.textColor }}
+            >
+              {selectedStep.badge}
+            </span>
+          </header>
+
+          <div className="detail-body">
+            <section className="detail-section">
+              <h2 className="detail-section-title">About this step</h2>
+              <p className="detail-text">{selectedStep.description}</p>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-section-title">Highlights</h2>
+              <ul className="detail-bullets">
+                {(selectedStep.highlights || []).map((h, idx) => (
+                  <li key={idx}>
+                    <CheckCircle2 size={16} className="bullet-icon" style={{ color: selectedStep.color }} />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {(selectedStep.tags && selectedStep.tags.length > 0) && (
+              <section className="detail-section">
+                <h2 className="detail-section-title">Focus areas</h2>
+                <div className="card-tags-row">
+                  {selectedStep.tags.map((tag, tIdx) => (
+                    <span key={tIdx} className="tech-chip large-chip">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section className="detail-section">
+              <h2 className="detail-section-title">Score</h2>
+              <p className="detail-text"><strong>{selectedStep.score}</strong> • {selectedStep.years}</p>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================
+          VIEW: ABOUT (full page)
+          ========================================================== */}
+      {activeView === 'about' && (
+        <div className="view-container page-view about-view">
+          <div className="page-top-actions">
+            <button
+              className="return-home-btn"
+              onClick={() => switchView('profile')}
+              title="Back to Home"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Home</span>
+            </button>
+          </div>
+
+          <header className="page-header">
+            <span className="page-kicker">ABOUT & PHILOSOPHY</span>
+            <h1 className="page-title">{portfolioInfo.name}</h1>
+            <div className="page-tagline">{portfolioInfo.tagline}</div>
+          </header>
+
+          <div className="page-body">
+            <p className="page-text">{portfolioInfo.bio}</p>
+            <blockquote className="page-quote">
+              “{portfolioInfo.quote}”
+            </blockquote>
+
+            <div className="about-meta-grid">
+              <div>
+                <strong>Institution:</strong> {portfolioInfo.college}
+              </div>
+              <div>
+                <strong>Degree:</strong> {portfolioInfo.degree}
+              </div>
+              <div>
+                <strong>Location:</strong> {portfolioInfo.location}
+              </div>
+              <div>
+                <strong>Status:</strong> Active Undergraduate Developer
+              </div>
+              <div>
+                <strong>Email:</strong> {portfolioInfo.email}
+              </div>
+              <div>
+                <strong>Phone:</strong> {portfolioInfo.phone}
+              </div>
+            </div>
+
+            <div className="about-stats-row">
+              {portfolioInfo.stats.map((stat, idx) => (
+                <div key={idx} className="stat-card tilt-3d" {...tiltProps(8)}>
+                  <div className="stat-value">{stat.value}</div>
+                  <div className="stat-label">{stat.label}</div>
+                  <div className="stat-sub">{stat.sub}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================
+          VIEW: PROJECTS (full page grid)
+          ========================================================== */}
+      {activeView === 'projects' && (
+        <div className="view-container page-view projects-view">
+          <div className="page-top-actions">
+            <button
+              className="return-home-btn"
+              onClick={() => switchView('profile')}
+              title="Back to Home"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Home</span>
+            </button>
+          </div>
+
+          <header className="page-header">
+            <span className="page-kicker">FEATURED WORK</span>
+            <h1 className="page-title">Projects & Engineering</h1>
+            <p className="page-subtitle">
+              Production systems, AI architectures and real-time computing platforms. Tap any project to open its full page — what it does, how it works, who built it, and its live & GitHub links.
+            </p>
+          </header>
+
+          <div className="projects-grid">
+            {projects.map((p, idx) => (
+              <article
+                key={p.id}
+                className="project-card tilt-3d"
+                {...tiltProps(6)}
+                onClick={() => openProject(p)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter') openProject(p); }}
+                style={{ animationDelay: `${Math.min(idx, 5) * 0.07}s` }}
+              >
+                <div className="project-card-img-wrap">
+                  <img src={p.image} alt={p.name} className="project-card-img" />
+                  <span className="project-card-year">{p.year}</span>
+                </div>
+                <div className="project-card-body">
+                  <span className="project-card-tag">{p.tag}</span>
+                  <h3 className="project-card-title">{p.name}</h3>
+                  <p className="project-card-sub">{p.subtitle}</p>
+                  <p className="project-card-desc">{p.description}</p>
+                  <div className="modal-project-stack">
+                    {p.stack.slice(0, 5).map((s, sIdx) => (
+                      <span key={sIdx} className="tech-chip">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="project-open-hint">Open full page →</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================
+          VIEW: PROJECT DETAIL (full page)
+          ========================================================== */}
+      {activeView === 'projectDetail' && selectedProject && (
+        <div className="view-container page-view detail-view">
+          <div className="page-top-actions">
+            <button
+              className="return-home-btn"
+              onClick={() => switchView('projects')}
+              title="Back to Projects"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Projects</span>
+            </button>
+          </div>
+
+          <header className="detail-hero">
+            <span className="detail-kicker">{selectedProject.tag} • {selectedProject.year}</span>
+            <h1 className="detail-title">{selectedProject.name}</h1>
+            <p className="detail-subtitle">{selectedProject.subtitle}</p>
+          </header>
+
+          <div className="detail-hero-img-wrap tilt-3d" {...tiltProps(6)}>
+            <img
+              src={selectedProject.image}
+              alt={selectedProject.name}
+              className="detail-hero-img"
+            />
+          </div>
+
+          <div className="detail-body">
+            <section className="detail-section">
+              <h2 className="detail-section-title">What it does</h2>
+              <p className="detail-text">{selectedProject.whatItDoes}</p>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-section-title">How it works</h2>
+              <ul className="detail-bullets">
+                {selectedProject.howItWorks.map((step, idx) => (
+                  <li key={idx}>
+                    <CheckCircle2 size={16} className="bullet-icon" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-section-title">Who built it</h2>
+              <ul className="team-list">
+                {selectedProject.builtBy.map((person, idx) => (
+                  <li key={idx} className="team-member">
+                    <span className="team-avatar">{person.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+                    <span className="team-info">
+                      <strong>{person.name}</strong>
+                      <span>{person.role}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-section-title">Tech stack</h2>
+              <div className="card-tags-row">
+                {selectedProject.stack.map((s, sIdx) => (
+                  <span key={sIdx} className="tech-chip large-chip">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-section-title">Links</h2>
+              <div className="detail-actions">
+                {selectedProject.liveUrl && (
+                  <a
+                    href={selectedProject.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="detail-link-btn"
+                  >
+                    <ExternalLink size={15} />
+                    <span>View Live</span>
+                  </a>
+                )}
+                {selectedProject.githubUrl && (
+                  <a
+                    href={selectedProject.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="detail-link-btn secondary"
+                  >
+                    <GithubIcon size={15} />
+                    <span>GitHub Repository</span>
+                  </a>
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================
+          VIEW: CERTIFICATIONS (full page grid)
+          ========================================================== */}
+      {activeView === 'certifications' && (
+        <div className="view-container page-view certs-view">
+          <div className="page-top-actions">
+            <button
+              className="return-home-btn"
+              onClick={() => switchView('profile')}
+              title="Back to Home"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Home</span>
+            </button>
+          </div>
+
+          <header className="page-header">
+            <span className="page-kicker">CREDENTIALS</span>
+            <h1 className="page-title">Industry Certifications</h1>
+            <p className="page-subtitle">
+              Recognized credentials in AI, Cloud, Java, Databases and Python. Tap any certification to open its full page.
+            </p>
+          </header>
+
+          <div className="certs-grid">
+            {certifications.map((c, idx) => (
+              <article
+                key={idx}
+                className="cert-card tilt-3d"
+                {...tiltProps(6)}
+                onClick={() => openCert(c)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter') openCert(c); }}
+                style={{ animationDelay: `${Math.min(idx, 5) * 0.06}s` }}
+              >
+                <div className="cert-card-top">
+                  <span className="cert-card-icon">🏅</span>
+                  <span className="cert-card-date">{c.date}</span>
+                </div>
+                <h3 className="cert-card-title">{c.title}</h3>
+                <p className="cert-card-issuer">{c.issuer}</p>
+                <p className="cert-card-covers">{c.whatItCovers}</p>
+                <span className="project-open-hint">Open full page →</span>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================
+          VIEW: CERTIFICATION DETAIL (full page)
+          ========================================================== */}
+      {activeView === 'certDetail' && selectedCert && (
+        <div className="view-container page-view detail-view">
+          <div className="page-top-actions">
+            <button
+              className="return-home-btn"
+              onClick={() => switchView('certifications')}
+              title="Back to Certifications"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Certifications</span>
+            </button>
+          </div>
+
+          <header className="detail-hero">
+            <span className="detail-kicker">CERTIFICATION • {selectedCert.date}</span>
+            <h1 className="detail-title">{selectedCert.title}</h1>
+            <p className="detail-subtitle">{selectedCert.issuer}</p>
+          </header>
+
+          <div className="detail-body">
+            <section className="detail-section">
+              <h2 className="detail-section-title">What it covers</h2>
+              <p className="detail-text">{selectedCert.whatItCovers}</p>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-section-title">Issued by</h2>
+              <p className="detail-text">
+                <strong>{selectedCert.issuer}</strong> • {selectedCert.date}
+              </p>
+            </section>
+
+            {selectedCert.credentialUrl && (
+              <section className="detail-section">
+                <h2 className="detail-section-title">Verify</h2>
+                <div className="detail-actions">
+                  <a
+                    href={selectedCert.credentialUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="detail-link-btn"
+                  >
+                    <ExternalLink size={15} />
+                    <span>Visit Issuer</span>
+                  </a>
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================
+          VIEW: CONTACT (full page)
+          ========================================================== */}
+      {activeView === 'contact' && (
+        <div className="view-container page-view contact-view">
+          <div className="page-top-actions">
+            <button
+              className="return-home-btn"
+              onClick={() => switchView('profile')}
+              title="Back to Home"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Home</span>
+            </button>
+          </div>
+
+          <header className="page-header">
+            <span className="page-kicker">COMMUNICATION</span>
+            <h1 className="page-title">Get in Touch</h1>
+            <p className="page-subtitle">
+              Open for software engineering opportunities, AI research collaborations, and enterprise initiatives.
+            </p>
+          </header>
+
+          <div className="page-body contact-body">
+            <div className="contact-methods-list">
+              <div className="contact-item" onClick={handleCopyEmail}>
+                <div className="contact-item-icon">
+                  <Mail size={18} />
+                </div>
+                <div className="contact-item-body">
+                  <div className="contact-label">Email</div>
+                  <div className="contact-val">{portfolioInfo.email}</div>
+                </div>
+                <span className="copy-badge">
+                  {copiedEmail ? 'Copied!' : 'Click to Copy'}
+                </span>
+              </div>
+
+              <a
+                href={`tel:${portfolioInfo.phone.replace(/[^0-9+]/g, '')}`}
+                className="contact-item"
+              >
+                <div className="contact-item-icon">
+                  <Phone size={18} />
+                </div>
+                <div className="contact-item-body">
+                  <div className="contact-label">Phone</div>
+                  <div className="contact-val">{portfolioInfo.phone}</div>
+                </div>
+                <ExternalLink size={14} className="contact-arrow" />
+              </a>
+
+              <a
+                href={portfolioInfo.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="contact-item"
+              >
+                <div className="contact-item-icon">
+                  <LinkedinIcon size={18} />
+                </div>
+                <div className="contact-item-body">
+                  <div className="contact-label">LinkedIn</div>
+                  <div className="contact-val">Connect on LinkedIn</div>
+                </div>
+                <ExternalLink size={14} className="contact-arrow" />
+              </a>
+
+              <a
+                href={portfolioInfo.github}
+                target="_blank"
+                rel="noreferrer"
+                className="contact-item"
+              >
+                <div className="contact-item-icon">
+                  <GithubIcon size={18} />
+                </div>
+                <div className="contact-item-body">
+                  <div className="contact-label">GitHub</div>
+                  <div className="contact-val">Explore Open-Source Code</div>
+                </div>
+                <ExternalLink size={14} className="contact-arrow" />
+              </a>
+
+              <a
+                href={portfolioInfo.website}
+                target="_blank"
+                rel="noreferrer"
+                className="contact-item"
+              >
+                <div className="contact-item-icon">
+                  <Globe size={18} />
+                </div>
+                <div className="contact-item-body">
+                  <div className="contact-label">Website</div>
+                  <div className="contact-val">{portfolioInfo.website}</div>
+                </div>
+                <ExternalLink size={14} className="contact-arrow" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================
+          DOWNLOAD DIALOG (Resume — the only remaining overlay)
+          ========================================================== */}
+      {activeModal === 'download' && (
         <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
           <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
             <button
@@ -524,261 +1041,33 @@ export default function App() {
               <X size={18} />
             </button>
 
-            {/* Modal: Philosophy & Overview */}
-            {activeModal === 'philosophy' && (
-              <div className="modal-inner">
-                <span className="modal-kicker">ABOUT & PHILOSOPHY</span>
-                <h2 className="modal-heading">{portfolioInfo.name}</h2>
-                <div className="modal-tagline">{portfolioInfo.tagline}</div>
-                <div className="modal-body-text">
-                  <p>{portfolioInfo.bio}</p>
-                  <blockquote className="modal-quote">
-                    "{portfolioInfo.quote}"
-                  </blockquote>
-                  <div className="modal-meta-grid">
-                    <div>
-                      <strong>Institution:</strong> {portfolioInfo.college}
-                    </div>
-                    <div>
-                      <strong>Degree:</strong> {portfolioInfo.degree}
-                    </div>
-                    <div>
-                      <strong>Location:</strong> {portfolioInfo.location}
-                    </div>
-                    <div>
-                      <strong>Status:</strong> Active Undergraduate Developer
-                    </div>
+            <div className="modal-inner">
+              <span className="modal-kicker">RESUME & DOSSIER</span>
+              <h2 className="modal-heading">Download Professional Profile</h2>
+              <p className="modal-subtext">
+                Comprehensive curriculum vitae detailing technical competencies, academic track record, and engineering platforms.
+              </p>
+              <div className="download-summary-card">
+                <div className="pdf-preview-box">
+                  <div className="pdf-icon-badge">PDF</div>
+                  <div className="pdf-info">
+                    <h4>{portfolioInfo.name} — Curriculum Vitae</h4>
+                    <p>Full-Stack Developer & GenAI Enthusiast</p>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* Modal: Projects Showcase */}
-            {activeModal === 'projects' && (
-              <div className="modal-inner">
-                <span className="modal-kicker">FEATURED WORK</span>
-                <h2 className="modal-heading">Projects & Engineering</h2>
-                <p className="modal-subtext">
-                  Production systems, AI architectures and real-time computing platforms.
-                </p>
-                <div className="modal-projects-list">
-                  {projects.map((p) => (
-                    <div key={p.id} className="modal-project-card tilt-3d" {...tiltProps(6)}>
-                      <div className="modal-project-badge">{p.tag}</div>
-                      <h3 className="modal-project-title">{p.name}</h3>
-                      <p className="modal-project-desc">{p.description}</p>
-                      <div className="modal-project-stack">
-                        {p.stack.map((s, idx) => (
-                          <span key={idx} className="tech-chip">
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="modal-project-actions">
-                        {p.liveUrl && (
-                          <a
-                            href={p.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="modal-link-btn"
-                          >
-                            <ExternalLink size={14} />
-                            <span>Live System</span>
-                          </a>
-                        )}
-                        {p.githubUrl && (
-                          <a
-                            href={p.githubUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="modal-link-btn secondary"
-                          >
-                            <GithubIcon size={14} />
-                            <span>Repository</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Modal: Certifications */}
-            {activeModal === 'certifications' && (
-              <div className="modal-inner">
-                <span className="modal-kicker">CREDENTIALS</span>
-                <h2 className="modal-heading">Industry Certifications</h2>
-                <p className="modal-subtext">
-                  Recognized credentials in AI, Cloud, Java, Databases and Python.
-                </p>
-                <div className="modal-certs-grid">
-                  {certifications.map((c, idx) => (
-                    <div key={idx} className="modal-cert-item">
-                      <div className="cert-item-icon">🏅</div>
-                      <div className="cert-item-content">
-                        <h4 className="cert-item-title">{c.title}</h4>
-                        <div className="cert-item-issuer">{c.issuer}</div>
-                      </div>
-                      {c.credentialUrl && (
-                        <a
-                          href={c.credentialUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="cert-verify-link"
-                          title="Verify Credential"
-                        >
-                          <ExternalLink size={14} />
-                        </a>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Modal: Download Profile */}
-            {activeModal === 'download' && (
-              <div className="modal-inner">
-                <span className="modal-kicker">RESUME & DOSSIER</span>
-                <h2 className="modal-heading">Download Professional Profile</h2>
-                <p className="modal-subtext">
-                  Comprehensive curriculum vitae detailing technical competencies, academic track record, and engineering platforms.
-                </p>
-                <div className="download-summary-card">
-                  <div className="pdf-preview-box">
-                    <div className="pdf-icon-badge">PDF</div>
-                    <div className="pdf-info">
-                      <h4>{portfolioInfo.name} — Curriculum Vitae</h4>
-                      <p>Full-Stack Developer & GenAI Enthusiast</p>
-                    </div>
-                  </div>
-                  <div className="download-actions">
-                    <a
-                      href="resume/NITIN_RESUME3.pdf"
-                      download={`${portfolioInfo.name.replace(/\s+/g, '_')}_Profile.pdf`}
-                      className="download-profile-btn"
-                      onClick={() => sound.chime()}
-                    >
-                      <Download size={18} />
-                      <span>Download PDF Resume</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Modal: Contact */}
-            {activeModal === 'contact' && (
-              <div className="modal-inner">
-                <span className="modal-kicker">COMMUNICATION</span>
-                <h2 className="modal-heading">Get in Touch</h2>
-                <p className="modal-subtext">
-                  Open for software engineering opportunities, AI research collaborations, and enterprise initiatives.
-                </p>
-                <div className="contact-methods-list">
-                  <div className="contact-item" onClick={handleCopyEmail}>
-                    <div className="contact-item-icon">
-                      <Mail size={18} />
-                    </div>
-                    <div className="contact-item-body">
-                      <div className="contact-label">Email</div>
-                      <div className="contact-val">{portfolioInfo.email}</div>
-                    </div>
-                    <span className="copy-badge">
-                      {copiedEmail ? 'Copied!' : 'Click to Copy'}
-                    </span>
-                  </div>
-
+                <div className="download-actions">
                   <a
-                    href={portfolioInfo.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="contact-item"
+                    href="resume/Nitinkumar_Hiremath_Resume_Updated.pdf"
+                    download={`${portfolioInfo.name.replace(/\s+/g, '_')}_Profile.pdf`}
+                    className="download-profile-btn"
+                    onClick={() => sound.chime()}
                   >
-                    <div className="contact-item-icon">
-                      <LinkedinIcon size={18} />
-                    </div>
-                    <div className="contact-item-body">
-                      <div className="contact-label">LinkedIn</div>
-                      <div className="contact-val">Connect on LinkedIn</div>
-                    </div>
-                    <ExternalLink size={14} className="contact-arrow" />
-                  </a>
-
-                  <a
-                    href={portfolioInfo.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="contact-item"
-                  >
-                    <div className="contact-item-icon">
-                      <GithubIcon size={18} />
-                    </div>
-                    <div className="contact-item-body">
-                      <div className="contact-label">GitHub</div>
-                      <div className="contact-val">Explore Open-Source Code</div>
-                    </div>
-                    <ExternalLink size={14} className="contact-arrow" />
+                    <Download size={18} />
+                    <span>Download PDF Resume</span>
                   </a>
                 </div>
               </div>
-            )}
-
-            {/* Modal: Quick Grid Menu */}
-            {activeModal === 'menu' && (
-              <div className="modal-inner">
-                <span className="modal-kicker">NAVIGATION</span>
-                <h2 className="modal-heading">Portfolio Overview</h2>
-                <div className="menu-grid">
-                  <div
-                    className="menu-card"
-                    onClick={() => {
-                      switchView('profile');
-                      setActiveModal(null);
-                    }}
-                  >
-                    <Home size={22} />
-                    <h4>Home & Profile</h4>
-                    <p>Overview, Bio & Highlights</p>
-                  </div>
-
-                  <div
-                    className="menu-card"
-                    onClick={() => {
-                      switchView('journey');
-                      setActiveModal(null);
-                    }}
-                  >
-                    <GitFork size={22} />
-                    <h4>My Journey</h4>
-                    <p>6-Stage Educational Roadmap</p>
-                  </div>
-
-                  <div
-                    className="menu-card"
-                    onClick={() => {
-                      setActiveModal('projects');
-                    }}
-                  >
-                    <Monitor size={22} />
-                    <h4>Projects</h4>
-                    <p>InterViewX, LostLink & 10 more</p>
-                  </div>
-
-                  <div
-                    className="menu-card"
-                    onClick={() => {
-                      setActiveModal('certifications');
-                    }}
-                  >
-                    <Award size={22} />
-                    <h4>Certifications</h4>
-                    <p>Microsoft, Oracle, Cisco, Red Hat & MongoDB</p>
-                  </div>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         </div>
       )}
