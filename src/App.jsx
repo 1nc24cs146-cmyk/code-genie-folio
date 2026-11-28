@@ -464,7 +464,10 @@ export default function App() {
 
   const switchView = (view) => {
     sound.click();
-    if (view === 'certifications') setDeckOpen(false); // deck starts stacked
+    // Deck starts stacked on a fresh entry — but when coming back from a
+    // cert detail page, keep it open so all 11 individual cards stay
+    // visible instead of hiding behind the deck again.
+    if (view === 'certifications' && activeView !== 'certDetail') setDeckOpen(false);
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
