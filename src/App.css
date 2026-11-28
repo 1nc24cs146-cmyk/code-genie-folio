@@ -1,0 +1,1266 @@
+/* ==========================================================
+   APP.CSS - Nitinkumar Hiremath Portfolio (3D tilt edition)
+   View 1: Profile / Hero Page (Screenshot 2)
+   View 2: Education / "MY JOURNEY" Timeline (Screenshot 1)
+   ========================================================== */
+
+:root {
+  --bg-sand: #F4F3EF;
+  --bg-dark: #090909;
+  --text-dark: #111111;
+  --text-muted: #6b7280;
+  --text-dim: #9ca3af;
+  --accent-gold: #F59E0B;
+  --accent-yellow: #FBBF24;
+  --font-serif: 'Playfair Display', 'Bodoni Moda', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-sand);
+  color: var(--text-dark);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.portfolio-app {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-sand);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================
+   FLOATING TOP NAVIGATION BAR (Exact Match)
+   ========================================================== */
+.top-nav-bar {
+  position: fixed;
+  top: 20px;
+  left: 28px;
+  right: 28px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.nav-pill-container {
+  pointer-events: auto;
+  background: #ffffff;
+  border-radius: 9999px;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s ease;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #525252;
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.nav-btn.home-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+  height: 34px;
+}
+
+.nav-btn.home-btn.active-home {
+  background: #111111;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.nav-btn.icon-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.nav-btn:hover:not(.active-home):not(.active-journey) {
+  background: rgba(0, 0, 0, 0.05);
+  color: #111111;
+}
+
+.nav-btn.active-journey {
+  background: var(--accent-yellow);
+  color: #111111;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+}
+
+.grid-menu-btn {
+  pointer-events: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #262626;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.grid-menu-btn:hover {
+  background: #f9fafb;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================
+   VIEW 1: PROFILE / HOME PAGE (Exact Replica of Screenshot 2)
+   ========================================================== */
+.profile-view {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  padding-top: 85px;
+  animation: fadeIn 0.35s ease forwards;
+}
+
+/* Giant Subtle Watermark */
+.profile-watermark {
+  position: absolute;
+  top: 9%;
+  left: 48px;
+  font-family: var(--font-serif);
+  font-size: clamp(6.5rem, 13vw, 15rem);
+  font-weight: 900;
+  line-height: 0.85;
+  color: rgba(20, 20, 22, 0.038);
+  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+  letter-spacing: -0.02em;
+}
+
+/* Hero Content Grid */
+.profile-hero-content {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 48px 40px 48px;
+  z-index: 5;
+  flex: 1;
+  gap: 20px;
+}
+
+.profile-left-col {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 10;
+}
+
+/* Starry / Cosmic Textured Title "Nitinkumar Hiremath" */
+.profile-name-title {
+  font-family: var(--font-serif);
+  font-size: clamp(3.8rem, 7.2vw, 6.6rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  margin-bottom: 14px;
+  /* Cosmic starlight texture fill */
+  background: radial-gradient(circle at 30% 40%, #2b2b2b 0%, #151515 50%, #0d0d0d 100%),
+              radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #111111;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.05));
+}
+
+.profile-tagline {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #6b7280;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.profile-social-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.social-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #d4d4d8;
+  background: transparent;
+  color: #27272a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.social-icon-btn:hover {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+  transform: translateY(-2px);
+}
+
+.profile-action-row {
+  margin-bottom: 34px;
+}
+
+/* Golden-Yellow "DOWNLOAD PROFILE" Button with PDF Badge */
+.download-profile-btn {
+  background: linear-gradient(180deg, #FCD34D 0%, #F59E0B 100%);
+  border-radius: 9999px;
+  padding: 12px 26px;
+  color: #111111;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  box-shadow: 0 10px 24px -4px rgba(245, 158, 11, 0.45);
+  cursor: pointer;
+  transition: all 0.25s var(--ease-spring);
+  text-decoration: none;
+}
+
+.download-profile-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -4px rgba(245, 158, 11, 0.6);
+}
+
+.download-pdf-badge {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 9999px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 800;
+  color: #111111;
+}
+
+/* Quote Block */
+.profile-quote-block {
+  display: flex;
+  gap: 14px;
+  max-width: 500px;
+}
+
+.quote-mark {
+  font-family: var(--font-serif);
+  font-size: 3.6rem;
+  line-height: 0.85;
+  color: #111111;
+  font-weight: 900;
+}
+
+.quote-body-text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #4b5563;
+  font-weight: 400;
+}
+
+/* Right Portrait Column */
+.profile-right-col {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  position: relative;
+  height: 100%;
+}
+
+.portrait-container {
+  position: relative;
+  max-height: calc(100vh - 190px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.portrait-img {
+  max-height: calc(100vh - 190px);
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: bottom right;
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+  filter: contrast(1.02) saturate(1.02);
+}
+
+/* Bottom Bar: Black "MY JOURNEY" Banner + 3 Stats */
+.profile-bottom-bar {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  background-color: var(--bg-sand);
+  z-index: 20;
+}
+
+.bottom-journey-block {
+  background-color: var(--bg-dark);
+  color: #ffffff;
+  padding: 24px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  min-width: 320px;
+}
+
+.bottom-journey-block:hover {
+  background-color: #161616;
+}
+
+.journey-block-tag {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.journey-block-title {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.bottom-stats-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 18px 48px;
+  gap: 56px;
+  background-color: var(--bg-sand);
+}
+
+.stat-card {
+  border-left: 3.5px solid var(--accent-gold);
+  padding-left: 14px;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #111111;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-top: 4px;
+}
+
+.stat-sub {
+  font-size: 0.74rem;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+/* ==========================================================
+   VIEW 2: EDUCATION / "MY JOURNEY" PAGE (Exact Replica of Screenshot 1)
+   ========================================================== */
+.journey-view {
+  min-height: 100vh;
+  background-color: var(--bg-sand);
+  padding: 26px 36px 40px 36px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  animation: fadeIn 0.35s ease forwards;
+}
+
+.journey-top-actions {
+  position: absolute;
+  top: 22px;
+  right: 84px;
+  z-index: 50;
+}
+
+.return-home-btn {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 9999px;
+  padding: 8px 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.return-home-btn:hover {
+  background: #f9fafb;
+  transform: translateX(-2px);
+}
+
+.journey-header {
+  text-align: center;
+  margin-top: 36px;
+  margin-bottom: 24px;
+}
+
+.about-me-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #4b5563;
+  margin-bottom: 8px;
+}
+
+.sparkle-icon {
+  color: var(--accent-gold);
+}
+
+.journey-main-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.3rem, 4.4vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #111111;
+  margin-bottom: 6px;
+}
+
+.journey-subtitle {
+  font-size: 0.95rem;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* ==========================================================
+   ALTERNATING TIMELINE CANVAS
+   ========================================================== */
+.timeline-viewport {
+  width: 100%;
+  overflow-x: auto;
+  padding: 20px 10px 40px 10px;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Hide scrollbar for clean editorial look while keeping scroll functional */
+.timeline-viewport::-webkit-scrollbar {
+  height: 6px;
+}
+.timeline-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+.timeline-viewport::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 9999px;
+}
+
+.timeline-canvas {
+  position: relative;
+  min-width: 1260px;
+  max-width: 1380px;
+  width: 100%;
+  padding: 30px 0;
+}
+
+/* Central Continuous Colored Axis Line */
+.timeline-horizontal-axis {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    90deg,
+    #F97316 0%,
+    #F97316 16%,
+    #06B6D4 17%,
+    #06B6D4 33%,
+    #3B82F6 34%,
+    #3B82F6 50%,
+    #EC4899 51%,
+    #EC4899 67%,
+    #8B5CF6 68%,
+    #8B5CF6 83%,
+    #84CC16 84%,
+    #84CC16 100%
+  );
+  border-radius: 9999px;
+  z-index: 1;
+}
+
+/* 6 Equal Step Columns */
+.timeline-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+  align-items: center;
+}
+
+.timeline-step-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* Circular Node Badges on Axis Line */
+.timeline-node-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--step-color);
+  color: var(--step-text);
+  font-weight: 800;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease;
+}
+
+.timeline-step-column:hover .timeline-node-circle {
+  transform: scale(1.1);
+}
+
+/* Vertical Connector Lines */
+.connector-vertical {
+  width: 2px;
+  height: 34px;
+  background-color: var(--step-color);
+  margin: 0 auto;
+}
+
+.connector-vertical.conn-up {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.connector-vertical.conn-down {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Cards Wrapper & Positioning */
+.journey-card-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.journey-card-wrapper.card-top {
+  margin-bottom: 0;
+}
+
+.journey-card-wrapper.card-bottom {
+  margin-top: 0;
+}
+
+/* The 6 Milestone Cards */
+.journey-card {
+  width: 100%;
+  max-width: 260px;
+  min-height: 250px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px 20px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring);
+}
+
+.journey-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.card-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-category-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.card-main-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #111111;
+  line-height: 1.25;
+  margin-bottom: 3px;
+}
+
+.card-institution {
+  font-size: 0.78rem;
+  color: #4b5563;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.card-badge-pill {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+
+.card-description {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #6b7280;
+  font-weight: 400;
+  flex: 1;
+}
+
+.card-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.tech-chip {
+  background: #F3F4F6;
+  color: #374151;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2.5px 7px;
+  border-radius: 4px;
+}
+
+/* ==========================================================
+   MODALS (Projects, Certifications, Contact, Menu)
+   ========================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 15, 15, 0.55);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeIn 0.2s ease forwards;
+}
+
+.modal-dialog {
+  background: #ffffff;
+  border-radius: 24px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 36px 40px;
+  position: relative;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  animation: modalSlideUp 0.3s var(--ease-spring) forwards;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4b5563;
+  transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  background: #e5e7eb;
+  color: #111111;
+}
+
+.modal-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.modal-heading {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #111111;
+  margin-bottom: 4px;
+}
+
+.modal-subtext, .modal-tagline {
+  font-size: 0.88rem;
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+.modal-body-text {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #374151;
+}
+
+.modal-quote {
+  border-left: 3px solid var(--accent-gold);
+  padding-left: 16px;
+  font-style: italic;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: #111111;
+  margin: 20px 0;
+}
+
+.modal-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #f3f4f6;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+/* Projects Modal List */
+.modal-projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.modal-project-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 20px;
+  background: #fcfcfc;
+  transition: all 0.2s ease;
+}
+
+.modal-project-card:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.modal-project-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7c3aed;
+  background: #f5f3ff;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.modal-project-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #111111;
+  margin-bottom: 6px;
+}
+
+.modal-project-desc {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #4b5563;
+  margin-bottom: 12px;
+}
+
+.modal-project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.modal-project-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.modal-link-btn.secondary {
+  background: #f3f4f6;
+  color: #111111;
+}
+
+.modal-link-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Certifications Modal Grid */
+.modal-certs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.modal-cert-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.cert-item-icon {
+  font-size: 1.3rem;
+  margin-right: 14px;
+}
+
+.cert-item-content {
+  flex: 1;
+}
+
+.cert-item-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.cert-item-issuer {
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.cert-verify-link {
+  color: #9ca3af;
+  transition: color 0.2s;
+}
+
+.cert-verify-link:hover {
+  color: #111111;
+}
+
+/* Download Profile Modal */
+.download-summary-card {
+  background: #f9fafb;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+}
+
+.pdf-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.pdf-icon-badge {
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.pdf-info h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.pdf-info p {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* Contact Methods */
+.contact-methods-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fdfdfd;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+}
+
+.contact-item:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.contact-item-icon {
+  margin-right: 14px;
+  color: #111111;
+}
+
+.contact-item-body {
+  flex: 1;
+}
+
+.contact-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.contact-val {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #111111;
+}
+
+.copy-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+/* Menu Grid */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.menu-card {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.menu-card:hover {
+  background: #ffffff;
+  border-color: var(--accent-yellow);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.menu-card h4 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #111111;
+  margin-top: 10px;
+  margin-bottom: 2px;
+}
+
+.menu-card p {
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================
+   RESPONSIVE QUERIES
+   ========================================================== */
+@media (max-width: 1024px) {
+  .profile-hero-content {
+    grid-template-columns: 1fr;
+    text-align: left;
+    padding-top: 20px;
+  }
+
+  .profile-right-col {
+    justify-content: center;
+    margin-top: 30px;
+  }
+
+  .portrait-container {
+    max-height: 400px;
+  }
+
+  .profile-bottom-bar {
+    flex-direction: column;
+  }
+
+  .bottom-stats-row {
+    flex-wrap: wrap;
+    gap: 28px;
+    padding: 20px 24px;
+  }
+
+  .journey-top-actions {
+    right: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .top-nav-bar {
+    left: 14px;
+    right: 14px;
+  }
+
+  .profile-hero-content {
+    padding: 10px 20px 30px 20px;
+  }
+
+  .profile-name-title {
+    font-size: 3.2rem;
+  }
+
+  .bottom-journey-block {
+    padding: 18px 24px;
+  }
+
+  .modal-dialog {
+    padding: 24px 20px;
+  }
+
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================
+   3D MOTION — Nitinkumar Hiremath edition
+   Mouse-move tilt (JS sets the inline transform), 3D lift on
+   hover, float-in entrance. No new dependencies, no Three.js.
+   Tilt is disabled on touch / small screens (see media query).
+   ========================================================== */
+
+.tilt-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.profile-right-col {
+  perspective: 1100px;
+}
+
+.portrait-container.tilt-3d {
+  transform-style: preserve-3d;
+}
+
+.portrait-container.tilt-3d:hover {
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.35);
+  border-radius: 18px;
+}
+
+.portrait-img {
+  transform: translateZ(24px);
+}
+
+.bottom-stats-row {
+  perspective: 900px;
+}
+
+.stat-card.tilt-3d:hover {
+  box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.25);
+}
+
+.timeline-steps-grid {
+  perspective: 1200px;
+}
+
+.journey-card.tilt-3d:hover {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.22);
+}
+
+.modal-project-card.tilt-3d:hover {
+  box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.18);
+}
+
+/* CSS-only 3D lift for cards without a JS tilt handler */
+.menu-card:hover,
+.modal-cert-item:hover {
+  transform: perspective(800px) translateZ(12px) translateY(-2px);
+}
+
+/* ---- Float-in / fade-up entrance, per section ---- */
+@keyframes floatIn3d {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translateY(28px) rotateX(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotateX(0deg);
+  }
+}
+
+.profile-hero-content,
+.journey-header,
+.modal-dialog {
+  animation: floatIn3d 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.profile-left-col > * {
+  animation: floatIn3d 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.profile-left-col > *:nth-child(2) { animation-delay: 0.08s; }
+.profile-left-col > *:nth-child(3) { animation-delay: 0.16s; }
+.profile-left-col > *:nth-child(4) { animation-delay: 0.24s; }
+.profile-left-col > *:nth-child(5) { animation-delay: 0.32s; }
+
+.timeline-step-column {
+  animation: floatIn3d 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.timeline-step-column:nth-child(2) { animation-delay: 0.08s; }
+.timeline-step-column:nth-child(3) { animation-delay: 0.16s; }
+.timeline-step-column:nth-child(4) { animation-delay: 0.24s; }
+.timeline-step-column:nth-child(5) { animation-delay: 0.32s; }
+.timeline-step-column:nth-child(6) { animation-delay: 0.4s; }
+
+/* ---- Touch / small screens: no tilt, plain fade-up only ---- */
+@media (hover: none), (pointer: coarse), (max-width: 640px) {
+  .tilt-3d {
+    transform: none !important;
+    will-change: auto;
+  }
+  .portrait-img {
+    transform: none;
+  }
+  .profile-hero-content,
+  .journey-header,
+  .modal-dialog,
+  .profile-left-col > *,
+  .timeline-step-column {
+    animation-name: fadeIn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-3d,
+  .profile-hero-content,
+  .journey-header,
+  .modal-dialog,
+  .profile-left-col > *,
+  .timeline-step-column {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
