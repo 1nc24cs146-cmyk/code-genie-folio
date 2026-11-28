@@ -1443,9 +1443,14 @@ html, body {
 /* ---- Click a project: one smooth full 360° flip, then the detail opens.
    Same 3D language as the hero's float-in (perspective + spring ease).
    The timer in App.jsx — not the animation — drives the navigation, so
-   the detail page always opens even if the animation glitches. ---- */
+   the detail page always opens even if the animation glitches.
+   backface-visibility: hidden makes the full round read as ONE flip:
+   without it the card's mirrored back shows at 180°, so one 360° spin
+   looks like two flips (front -> back, back -> front). With it hidden
+   the card turns edge-on and comes back as a single turnover. ---- */
 .project-card.is-flipping {
   animation: cardFlip360 0.7s cubic-bezier(0.45, 0, 0.2, 1) both;
+  backface-visibility: hidden;
   will-change: transform;
 }
 
@@ -2005,9 +2010,13 @@ html, body {
   animation: floatIn3d 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* ---- Touch / small screens: no tilt, plain fade-up only ---- */
+/* ---- Touch / small screens: no tilt, plain fade-up only.
+   NOTE: the :not(.is-flipping) keeps the project-card flip working on
+   touch devices — a plain `.tilt-3d { transform: none !important; }`
+   beats CSS animations, so it used to kill the flip entirely on phones
+   (the card sat still for 700ms, then the detail opened). ---- */
 @media (hover: none), (pointer: coarse), (max-width: 640px) {
-  .tilt-3d {
+  .tilt-3d:not(.is-flipping) {
     transform: none !important;
     will-change: auto;
   }
@@ -2075,7 +2084,9 @@ html, body {
   overflow: visible;
 }
 
-/* ---- Walk cycle: legs/arms swing in opposite phase, body bobs ---- */
+/* ---- Walk cycle: legs/arms swing in opposite phase, body bobs.
+   Swing period 0.825s matches the slowed walk (was 0.55s) so the
+   legs stay in step with the body's travel speed. ---- */
 .walker-leg,
 .walker-arm {
   transform-box: fill-box;
@@ -2098,21 +2109,21 @@ html, body {
 }
 
 .walker.is-walking .walker-figure {
-  animation: walkerBob 0.55s ease-in-out infinite;
+  animation: walkerBob 0.825s ease-in-out infinite;
 }
 
 .walker.is-walking .walker-leg-front {
-  animation: walkerSwing 0.55s ease-in-out infinite alternate;
+  animation: walkerSwing 0.825s ease-in-out infinite alternate;
 }
 
 .walker.is-walking .walker-leg-back {
-  animation: walkerSwing 0.55s ease-in-out infinite alternate;
-  animation-delay: -0.275s;
+  animation: walkerSwing 0.825s ease-in-out infinite alternate;
+  animation-delay: -0.4125s;
 }
 
 .walker.is-walking .walker-arm-front {
-  animation: walkerSwing 0.55s ease-in-out infinite alternate;
-  animation-delay: -0.275s;
+  animation: walkerSwing 0.825s ease-in-out infinite alternate;
+  animation-delay: -0.4125s;
 }
 
 .walker.is-walking .walker-arm-back {

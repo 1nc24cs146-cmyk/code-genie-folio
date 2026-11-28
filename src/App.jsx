@@ -242,7 +242,7 @@ export default function App() {
     color: journeySteps[0].color,
     walking: false,
     facing: 1,
-    duration: 700,
+    duration: 1050,
   });
   const [route, setRoute] = useState({ d: '', w: 0, h: 0, pts: [], ready: false });
   const walkerStepRef = useRef(0);
@@ -416,7 +416,7 @@ export default function App() {
       return;
     }
     const dist = Math.abs(toLen - fromLen);
-    const duration = Math.min(1000, Math.max(550, 300 + dist * 0.55));
+    const duration = Math.min(1500, Math.max(825, 450 + dist * 0.825)); // ~50% slower stroll (was 550-1000ms)
     walkerStepRef.current = idx;
     setWalker((w) => ({ ...w, step: idx, color: item.color, walking: true, duration }));
     // On narrow screens the timeline scrolls: bring the target stop into view
