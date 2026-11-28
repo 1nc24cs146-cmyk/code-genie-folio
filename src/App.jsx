@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Home,
   GitFork,
@@ -61,6 +61,9 @@ const LeetcodeIcon = ({ size = 18, color = 'currentColor' }) => (
 const canTilt =
   typeof window !== 'undefined' &&
   window.matchMedia('(pointer: fine)').matches;
+const prefersReducedMotion =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tiltProps = (max = 8) => {
   if (!canTilt) return {};
   return {
@@ -87,6 +90,44 @@ const iconMap = {
   Compass: Compass
 };
 
+// --- Animated walking person (pure inline SVG + CSS, no images) ---
+// Flat-style figure: skin-tone head with hair, shirt in the step colour,
+// dark trousers. Legs/arms swing via CSS classes (see App.css).
+const WalkingPerson = ({ color }) => (
+  <svg className="walker-svg" viewBox="0 0 48 74" aria-hidden="true">
+    {/* ground shadow (stays put while the figure bobs) */}
+    <ellipse cx="24" cy="70" rx="13" ry="3" fill="rgba(0,0,0,0.14)" />
+    <g className="walker-figure">
+      {/* back leg */}
+      <g className="walker-leg walker-leg-back">
+        <rect x="21.6" y="38" width="4.8" height="23" rx="2.4" fill="#4b5563" />
+        <ellipse cx="24" cy="62" rx="4.2" ry="2.4" fill="#1f2937" />
+      </g>
+      {/* back arm */}
+      <g className="walker-arm walker-arm-back">
+        <rect x="21.8" y="20" width="4.4" height="19" rx="2.2" fill={color} opacity="0.65" />
+      </g>
+      {/* torso */}
+      <rect x="17" y="15" width="14" height="25" rx="7" fill={color} />
+      {/* front leg */}
+      <g className="walker-leg walker-leg-front">
+        <rect x="21.6" y="38" width="4.8" height="23" rx="2.4" fill="#262626" />
+        <ellipse cx="24" cy="62" rx="4.2" ry="2.4" fill="#111111" />
+      </g>
+      {/* front arm */}
+      <g className="walker-arm walker-arm-front">
+        <rect x="21.8" y="20" width="4.4" height="19" rx="2.2" fill={color} />
+      </g>
+      {/* head: hair peeking above the face */}
+      <circle cx="24" cy="7.5" r="7" fill="#262626" />
+      <circle cx="24" cy="10" r="6.5" fill="#F2C49B" />
+      <circle cx="21.6" cy="9.5" r="0.9" fill="#262626" />
+      <circle cx="26.4" cy="9.5" r="0.9" fill="#262626" />
+      <path d="M21.5 12.5 Q24 14.5 26.5 12.5" stroke="#262626" strokeWidth="1" fill="none" strokeLinecap="round" />
+    </g>
+  </svg>
+);
+
 export default function App() {
   // Full-page navigation: profile | journey | journeyDetail | about |
   // projects | projectDetail | certifications | certDetail | contact
@@ -106,6 +147,109 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // --- Walking person on the Journey timeline ---
+  // The person stands on the timeline axis at the current step (idle bob).
+  // Tapping a step makes them walk along the axis to it — in that step's
+  // colour, with a dotted trail — and only then does the detail page open.
+  const stepLeft = (i) => ((i + 0.5) / journeySteps.length) * 100;
+  const [walker, setWalker] = useState({
+    step: 0,
+    left: stepLeft(0),
+    color: journeySteps[0].color,
+    walking: false,
+    facing: 1,
+    trail: null, // { left, width } in % of the timeline canvas
+    duration: 700,
+  });
+  const walkerStepRef = useRef(0);
+  const walkerTimer = useRef(null);
+  const walkerElRef = useRef(null);
+  const timelineViewportRef = useRef(null);
+  const timelineCanvasRef = useRef(null);
+  const nodeRefs = useRef({});
+
+  // Real centre of a timeline node, in % of the canvas width.
+  const nodeCenterPercent = (stepId) => {
+    const el = nodeRefs.current[stepId];
+    const canvas = timelineCanvasRef.current;
+    if (!el || !canvas) {
+      const idx = journeySteps.findIndex((s) => s.step === stepId);
+      return stepLeft(idx === -1 ? 0 : idx);
+    }
+    const er = el.getBoundingClientRect();
+    const cr = canvas.getBoundingClientRect();
+    return ((er.left + er.width / 2 - cr.left) / cr.width) * 100;
+  };
+
+  // Where the walker is standing right now (visual position, not the target).
+  const currentWalkerPercent = () => {
+    const el = walkerElRef.current;
+    const canvas = timelineCanvasRef.current;
+    if (!el || !canvas) return stepLeft(walkerStepRef.current);
+    const er = el.getBoundingClientRect();
+    const cr = canvas.getBoundingClientRect();
+    const pct = ((er.left + er.width / 2 - cr.left) / cr.width) * 100;
+    return Math.max(0, Math.min(100, pct));
+  };
+
+  // Cleanup any pending walker navigation on unmount
+  useEffect(() => () => {
+    if (walkerTimer.current) clearTimeout(walkerTimer.current);
+  }, []);
+
+  // Snap the walker onto the real node position whenever the Journey page opens
+  useEffect(() => {
+    if (activeView !== 'journey') return;
+    const pct = nodeCenterPercent(journeySteps[walkerStepRef.current].step);
+    setWalker((w) => ({ ...w, left: pct }));
+  }, [activeView]);
+
+  const handleStepClick = (item) => {
+    const idx = journeySteps.findIndex((s) => s.step === item.step);
+    if (idx === -1) return;
+    // Reduced motion: no walk, open the detail page at once
+    if (prefersReducedMotion) {
+      walkerStepRef.current = idx;
+      setWalker((w) => ({
+        ...w, step: idx, left: nodeCenterPercent(item.step), color: item.color, walking: false, trail: null,
+      }));
+      openJourneyStep(item);
+      return;
+    }
+    if (walkerTimer.current) clearTimeout(walkerTimer.current);
+    const fromPct = currentWalkerPercent();
+    const toPct = nodeCenterPercent(item.step);
+    // Already standing there: open at once
+    if (Math.abs(toPct - fromPct) < 0.5) {
+      openJourneyStep(item);
+      return;
+    }
+    const dist = Math.abs(idx - walkerStepRef.current);
+    const duration = Math.min(900, Math.max(550, 380 + dist * 120));
+    walkerStepRef.current = idx;
+    setWalker({
+      step: idx,
+      left: toPct,
+      color: item.color,
+      walking: true,
+      facing: toPct >= fromPct ? 1 : -1,
+      trail: { left: Math.min(fromPct, toPct), width: Math.abs(toPct - fromPct) },
+      duration,
+    });
+    // On narrow screens the timeline scrolls: bring the target step into view
+    const vp = timelineViewportRef.current;
+    const canvas = timelineCanvasRef.current;
+    if (vp && canvas) {
+      const targetX = ((idx + 0.5) / journeySteps.length) * canvas.scrollWidth;
+      vp.scrollTo({ left: Math.max(0, targetX - vp.clientWidth / 2), behavior: 'smooth' });
+    }
+    // Walk first, detail page after — always navigates, even if state glitches
+    walkerTimer.current = setTimeout(() => {
+      setWalker((w) => ({ ...w, walking: false, trail: { left: toPct, width: 0 } }));
+      openJourneyStep(item);
+    }, duration);
+  };
 
   const go = (fn) => {
     fn();
@@ -160,10 +304,10 @@ export default function App() {
       <div
         className="journey-card clickable tilt-3d"
         {...tiltProps(7)}
-        onClick={() => openJourneyStep(item)}
+        onClick={() => handleStepClick(item)}
         role="button"
         tabIndex={0}
-        onKeyDown={(e) => { if (e.key === 'Enter') openJourneyStep(item); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') handleStepClick(item); }}
         title="Tap to open the full page"
       >
         <div className="card-top-row">
@@ -455,10 +599,44 @@ export default function App() {
           </header>
 
           {/* Horizontal Alternating Timeline Canvas */}
-          <div className="timeline-viewport">
-            <div className="timeline-canvas">
+          <div className="timeline-viewport" ref={timelineViewportRef}>
+            <div className="timeline-canvas" ref={timelineCanvasRef}>
               {/* Central Horizontal Colored Line */}
               <div className="timeline-horizontal-axis" />
+
+              {/* Dotted trail left behind while the person walks */}
+              <div
+                className="walker-trail"
+                aria-hidden="true"
+                style={{
+                  left: `${walker.trail ? walker.trail.left : walker.left}%`,
+                  width: `${walker.trail ? walker.trail.width : 0}%`,
+                  opacity: walker.walking ? 1 : 0,
+                  borderColor: walker.color,
+                  transition: walker.walking
+                    ? `left ${walker.duration}ms cubic-bezier(0.45,0,0.2,1), width ${walker.duration}ms cubic-bezier(0.45,0,0.2,1), opacity 0.35s ease`
+                    : 'opacity 0.35s ease',
+                }}
+              />
+              {/* Animated walking person standing / strolling on the axis */}
+              <div
+                ref={walkerElRef}
+                className={`walker ${walker.walking ? 'is-walking' : 'is-idle'}`}
+                aria-hidden="true"
+                style={{
+                  left: `${walker.left}%`,
+                  transition: walker.walking
+                    ? `left ${walker.duration}ms cubic-bezier(0.45,0,0.2,1)`
+                    : 'none',
+                }}
+              >
+                <div
+                  className="walker-flip"
+                  style={{ transform: walker.facing < 0 ? 'scaleX(-1)' : 'none' }}
+                >
+                  <WalkingPerson color={walker.color} />
+                </div>
+              </div>
 
               {/* The 6 Sequential Milestone Steps */}
               <div className="timeline-steps-grid">
@@ -487,6 +665,7 @@ export default function App() {
 
                       {/* CIRCULAR TIMELINE NODE ON THE AXIS */}
                       <div
+                        ref={(el) => { if (el) nodeRefs.current[item.step] = el; }}
                         className="timeline-node-circle"
                         style={{
                           borderColor: item.color,

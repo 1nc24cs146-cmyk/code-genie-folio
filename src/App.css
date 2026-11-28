@@ -1898,3 +1898,112 @@ html, body {
     transition: none !important;
   }
 }
+
+/* ==========================================================
+   WALKING PERSON ON THE JOURNEY TIMELINE
+   Pure CSS/SVG walker: strolls along the axis to the tapped
+   step (coloured in that step's colour, dotted trail behind),
+   then the detail page opens. Idle bob when standing.
+   No images, no dependencies. Never blocks card clicks
+   (pointer-events: none) and never touches the nav bar.
+   ========================================================== */
+.walker {
+  position: absolute;
+  top: 50%;
+  left: 8.3333%;
+  z-index: 6;
+  width: 46px;
+  height: 70px;
+  transform: translate(-50%, calc(-100% + 8px));
+  pointer-events: none;
+}
+
+.walker-flip {
+  width: 100%;
+  height: 100%;
+}
+
+.walker-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Dotted trail drawn on the axis behind the walker */
+.walker-trail {
+  position: absolute;
+  top: 50%;
+  height: 0;
+  border-top: 3px dotted #111111;
+  transform: translateY(-50%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ---- Walk cycle: legs/arms swing in opposite phase, body bobs ---- */
+.walker-leg,
+.walker-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+@keyframes walkerSwing {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
+
+@keyframes walkerBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes walkerBobIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+.walker.is-walking .walker-figure {
+  animation: walkerBob 0.55s ease-in-out infinite;
+}
+
+.walker.is-walking .walker-leg-front {
+  animation: walkerSwing 0.55s ease-in-out infinite alternate;
+}
+
+.walker.is-walking .walker-leg-back {
+  animation: walkerSwing 0.55s ease-in-out infinite alternate;
+  animation-delay: -0.275s;
+}
+
+.walker.is-walking .walker-arm-front {
+  animation: walkerSwing 0.55s ease-in-out infinite alternate;
+  animation-delay: -0.275s;
+}
+
+.walker.is-walking .walker-arm-back {
+  animation: walkerSwing 0.55s ease-in-out infinite alternate;
+}
+
+.walker.is-idle .walker-figure {
+  animation: walkerBobIdle 2.4s ease-in-out infinite;
+}
+
+/* Smaller figure on small screens (timeline scrolls there) */
+@media (max-width: 640px) {
+  .walker {
+    width: 38px;
+    height: 58px;
+  }
+}
+
+/* Reduced motion: person stands still, no walk, no trail */
+@media (prefers-reduced-motion: reduce) {
+  .walker,
+  .walker * {
+    animation: none !important;
+  }
+  .walker-trail {
+    display: none;
+  }
+}
