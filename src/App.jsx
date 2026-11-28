@@ -9,8 +9,6 @@ import {
   Send,
   Menu,
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
   X,
   ExternalLink,
   GraduationCap,
@@ -218,12 +216,14 @@ export default function App() {
   const flipTimer = useRef(null);
   const [selectedStep, setSelectedStep] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
-  const [certIndex, setCertIndex] = useState(0); // certifications carousel: which card is shown
-  const [deckOpen, setDeckOpen] = useState(false); // stacked deck cover open → one-by-one carousel
+  const [certIndex, setCertIndex] = useState(-1); // certifications fan: focused card (-1 = none lifted, the whole hand rests flat)
+  const [deckOpen, setDeckOpen] = useState(false); // stacked deck cover open → hand of playing cards
+  const [isFanDragging, setIsFanDragging] = useState(false); // mouse is dragging the fan hand
+  const fanCardRefs = useRef([]); // fan card elements, for keyboard focus
   // Issuers shown as tiles on the deck cover (unique, in first-appearance order)
   const deckIssuers = [...new Set(certifications.map((c) => c.issuerKey))];
-  const certTouch = useRef({ startX: 0, dx: 0 }); // swipe tracking for the carousel
-  const certSwiped = useRef(false); // set after a swipe so the trailing click doesn't open the detail
+  const certTouch = useRef({ startX: 0, startY: 0, dx: 0, dy: 0 }); // drag tracking for the fan hand
+  const certSwiped = useRef(false); // set after a drag-scroll so the trailing click doesn't open the detail
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -519,39 +519,102 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // --- Certifications carousel: one card at a time, no auto-advance ---
-  const goToCert = (i) => {
-    sound.click();
-    setCertIndex(Math.max(0, Math.min(certifications.length - 1, i)));
+  // --- Certifications fan: a hand of playing cards ---
+  // Arrow keys move the highlight (and focus) through the hand; the
+  // highlighted card lifts out of the fan so its full face can be read.
+  const focusCert = (i) => {
+    const idx = Math.max(0, Math.min(certifications.length - 1, i));
+    setCertIndex(idx);
+    const el = fanCardRefs.current[idx];
+    if (el) el.focus({ preventScroll: true });
   };
-  const prevCert = () => goToCert(certIndex - 1);
-  const nextCert = () => goToCert(certIndex + 1);
+  const handleFanKey = (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); focusCert(certIndex + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); focusCert(certIndex - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); focusCert(0); }
+    else if (e.key === 'End') { e.preventDefault(); focusCert(certifications.length - 1); }
+  };
 
-  const handleCertKey = (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); nextCert(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCert(); }
-    else if (e.key === 'Home') { e.preventDefault(); goToCert(0); }
-    else if (e.key === 'End') { e.preventDefault(); goToCert(certifications.length - 1); }
+  // A drag-scroll of the fan hand on touch must not open the card the
+  // finger lifts on — same guard the carousel used for swipes.
+  const onFanTouchStart = (e) => {
+    certTouch.current = { startX: e.touches[0].clientX, startY: e.touches[0].clientY, dx: 0, dy: 0 };
   };
-
-  const onCertTouchStart = (e) => {
-    certTouch.current = { startX: e.touches[0].clientX, dx: 0 };
-  };
-  const onCertTouchMove = (e) => {
+  const onFanTouchMove = (e) => {
     certTouch.current.dx = e.touches[0].clientX - certTouch.current.startX;
+    certTouch.current.dy = e.touches[0].clientY - certTouch.current.startY;
   };
-  const onCertTouchEnd = () => {
-    const dx = certTouch.current.dx;
-    certTouch.current.dx = 0;
-    if (Math.abs(dx) > 50) {
-      // A real swipe: move exactly one card and swallow the click that
-      // follows the finger lifting, so the card doesn't open by accident
+  const onFanTouchEnd = () => {
+    if (Math.abs(certTouch.current.dx) > 10 || Math.abs(certTouch.current.dy) > 10) {
       certSwiped.current = true;
       setTimeout(() => { certSwiped.current = false; }, 150);
-      if (dx < 0) nextCert();
-      else prevCert();
+    }
+    certTouch.current.dx = 0;
+    certTouch.current.dy = 0;
+  };
+
+  // --- Slide the fan with a mouse drag (touch swipe scrolls natively) ---
+  // Pointer events are mouse/pen only; touch uses the native scroller
+  // above. A drag moves the hand and never opens a card; only a clean
+  // tap/click (no drag) opens one. Releasing with speed flings the hand
+  // on with a short momentum glide.
+  const fanDrag = useRef(null); // { startX, startScrollLeft, lastX, lastT, vel, dragged }
+  const fanRaf = useRef(0);
+  const stopFanInertia = () => {
+    if (fanRaf.current) { cancelAnimationFrame(fanRaf.current); fanRaf.current = 0; }
+  };
+  const onFanPointerDown = (e) => {
+    if (e.pointerType === 'touch') return;
+    stopFanInertia();
+    fanDrag.current = { startX: e.clientX, startScrollLeft: e.currentTarget.scrollLeft, lastX: e.clientX, lastT: performance.now(), vel: 0, dragged: false };
+  };
+  const onFanPointerMove = (e) => {
+    const d = fanDrag.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 8 && !d.dragged) { d.dragged = true; setIsFanDragging(true); }
+    if (d.dragged) {
+      const now = performance.now();
+      const dt = Math.max(1, now - d.lastT);
+      d.vel = 0.7 * d.vel + 0.3 * ((e.clientX - d.lastX) / dt); // px per ms, smoothed
+      d.lastX = e.clientX;
+      d.lastT = now;
+      e.currentTarget.scrollLeft = d.startScrollLeft - dx;
     }
   };
+  const endFanDrag = (e) => {
+    const d = fanDrag.current;
+    if (!d) return;
+    fanDrag.current = null;
+    setIsFanDragging(false);
+    if (!d.dragged) return;
+    // A real drag: swallow the click that follows, so the card under the
+    // pointer doesn't open by accident.
+    certSwiped.current = true;
+    setTimeout(() => { certSwiped.current = false; }, 150);
+    const el = e.currentTarget;
+    let v = d.vel * 16; // px per frame
+    const step = () => {
+      v *= 0.94;
+      if (Math.abs(v) < 0.4) { fanRaf.current = 0; return; }
+      el.scrollLeft -= v;
+      fanRaf.current = requestAnimationFrame(step);
+    };
+    fanRaf.current = requestAnimationFrame(step);
+  };
+
+  // When the fan opens (or when coming back from a detail page), bring
+  // the focused card into view inside the hand on narrow screens, and
+  // put keyboard focus back on the card that was opened, so arrow keys
+  // carry on from it. (-1 = no card yet: nothing to focus.)
+  useEffect(() => {
+    if (deckOpen && activeView === 'certifications' && certIndex >= 0) {
+      fanCardRefs.current[certIndex]?.focus({ preventScroll: true });
+      if (window.innerWidth < 1100) {
+        fanCardRefs.current[certIndex]?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+  }, [deckOpen, activeView]);
 
   const handleCopyEmail = () => {
     sound.chime();
@@ -1352,42 +1415,42 @@ export default function App() {
             </div>
           </div>
           ) : (
-          <div className="cert-carousel">
-            <div className="cert-carousel-top">
+          <div className="cert-fan">
+            <div className="cert-fan-top">
               <span className="cert-carousel-count"><Award size={13} /> {certifications.length} VERIFIED BADGES</span>
-              <span className="cert-carousel-pos">{certIndex + 1} / {certifications.length}</span>
+              <span className="cert-fan-hint">Drag to slide through the cards &middot; tap a card to open it</span>
             </div>
 
             <div
-              className="cert-viewport"
-              tabIndex={0}
-              role="region"
-              aria-roledescription="carousel"
-              aria-label="Certifications carousel"
-              onKeyDown={handleCertKey}
-              onTouchStart={onCertTouchStart}
-              onTouchMove={onCertTouchMove}
-              onTouchEnd={onCertTouchEnd}
+              className={`cert-fan-scroll${isFanDragging ? ' is-dragging' : ''}`}
+              role="group"
+              aria-label="Certifications — a hand of cards"
+              onKeyDown={handleFanKey}
+              onPointerDown={onFanPointerDown}
+              onPointerMove={onFanPointerMove}
+              onPointerUp={endFanDrag}
+              onPointerCancel={endFanDrag}
+              onPointerLeave={endFanDrag}
+              onDragStart={(e) => e.preventDefault()}
+              onTouchStart={onFanTouchStart}
+              onTouchMove={onFanTouchMove}
+              onTouchEnd={onFanTouchEnd}
             >
-              <div
-                className="cert-track"
-                style={{ transform: `translateX(-${certIndex * 100}%)`, transition: prefersReducedMotion ? 'none' : undefined }}
-              >
-                {certifications.map((c, idx) => (
-                  <div
-                    className="cert-slide"
-                    key={idx}
-                    aria-hidden={idx !== certIndex}
-                    aria-roledescription="slide"
-                    aria-label={`${idx + 1} of ${certifications.length}`}
-                  >
+              <div className="cert-fan-hand">
+                {certifications.map((c, idx) => {
+                  const o = idx - (certifications.length - 1) / 2;
+                  return (
                     <article
-                      className="cert-card tilt-3d"
-                      {...tiltProps(6)}
+                      key={idx}
+                      ref={(el) => { fanCardRefs.current[idx] = el; }}
+                      className={`cert-card cert-fan-card${idx === certIndex ? ' is-focused' : ''}`}
+                      style={{ '--o': o }}
                       onClick={() => openCert(c)}
                       role="button"
-                      tabIndex={idx === certIndex ? 0 : -1}
+                      tabIndex={idx === certIndex || (certIndex === -1 && idx === 0) ? 0 : -1}
+                      onFocus={() => setCertIndex(idx)}
                       onKeyDown={(e) => { if (e.key === 'Enter') openCert(c); }}
+                      aria-label={`${c.title}, ${c.issuer}`}
                     >
                       <div className="cert-card-top">
                         <span className="cert-card-icon" title={c.issuer}>
@@ -1400,43 +1463,10 @@ export default function App() {
                       <p className="cert-card-covers">{c.whatItCovers}</p>
                       <span className="project-open-hint">Open full page →</span>
                     </article>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
-
-            <div className="cert-nav">
-              <button
-                className="cert-arrow"
-                onClick={prevCert}
-                disabled={certIndex === 0}
-                aria-label="Previous certification"
-                title="Previous certification"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <div className="cert-dots" role="tablist" aria-label="Choose certification">
-                {certifications.map((c, idx) => (
-                  <button
-                    key={idx}
-                    className={`cert-dot${idx === certIndex ? ' active' : ''}`}
-                    onClick={() => goToCert(idx)}
-                    aria-label={`Go to ${c.title}`}
-                    aria-current={idx === certIndex}
-                  />
-                ))}
-              </div>
-              <button
-                className="cert-arrow"
-                onClick={nextCert}
-                disabled={certIndex === certifications.length - 1}
-                aria-label="Next certification"
-                title="Next certification"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-            <p className="cert-carousel-hint">Swipe, use the arrows or the dots — one card at a time. Tap a card to open it.</p>
             <button
               className="cert-stack-btn"
               onClick={() => { sound.click(); setDeckOpen(false); }}

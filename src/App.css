@@ -1830,18 +1830,28 @@ html, body {
 }
 
 /* ---- Certifications carousel: one card at a time, no auto-advance ---- */
-.cert-carousel {
-  max-width: 760px;
-  width: 100%;
-  margin: 28px auto 0;
+/* --- Certifications: hand of playing cards (replaces the one-at-a-time carousel) --- */
+/* Full-bleed spread: the hand breaks out of the 1080px content column so
+   all 13 cards fit side by side with their logo, year and title readable. */
+.cert-fan {
+  width: calc(100% + 72px);
+  margin: 28px -36px 0;
 }
 
-.cert-carousel-top {
+.cert-fan-top {
+  max-width: 1080px;
+  margin: 0 auto 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.cert-fan-hint {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #6b7280;
 }
 
 .cert-carousel-count {
@@ -1855,131 +1865,160 @@ html, body {
   letter-spacing: 0.06em;
   padding: 5px 11px;
   border-radius: 9999px;
+  white-space: nowrap;
 }
 
-.cert-carousel-pos {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #6b7280;
-  font-variant-numeric: tabular-nums;
-}
-
-.cert-viewport {
-  overflow: hidden;
-  border-radius: 18px;
-  touch-action: pan-y;
+.cert-fan-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   outline: none;
+  padding: 34px 8px 48px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cert-fan-scroll.is-dragging { cursor: grabbing; }
+.cert-fan-scroll.is-dragging .cert-fan-card { pointer-events: none; }
+.cert-fan-card img { -webkit-user-drag: none; }
+
+.cert-fan-scroll::-webkit-scrollbar {
+  display: none;
 }
 
-.cert-viewport:focus-visible {
+.cert-fan-scroll:focus-visible {
   outline: 2px solid var(--accent-gold);
   outline-offset: 4px;
 }
 
-.cert-track {
-  display: flex;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+.cert-fan-hand {
+  position: relative;
+  height: 380px;
+  width: calc(var(--fan-gap, 78px) * 12 + 200px);
+  margin: 0 auto;
+  --fan-gap: clamp(60px, 7vw, 95px);
 }
 
-.cert-slide {
-  flex: 0 0 100%;
-  display: flex;
-  justify-content: center;
-  padding: 6px 10px 14px;
+/* Each card sits on the fan by its offset from the centre (--o: -6..+6):
+   fanned out like a hand of cards, pivoting just below the card so the
+   tops spread apart and every card's logo, date and title stay visible. */
+.cert-fan-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: clamp(180px, 14vw, 200px);
+  height: 255px;
+  transform: translateX(-50%)
+    translateX(calc(var(--o) * var(--fan-gap)))
+    translateY(calc(var(--o) * var(--o) * 2px))
+    rotate(calc(var(--o) * 2.5deg));
+  transform-origin: 50% 125%;
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
+  animation: fanIn 0.55s var(--ease-spring) backwards;
+  animation-delay: calc((var(--o) + 6) * 45ms);
 }
 
-.cert-slide .cert-card {
-  width: min(560px, 100%);
+@keyframes fanIn {
+  from {
+    transform: translateX(-50%)
+      translateX(calc(var(--o) * var(--fan-gap) * 0.25))
+      rotate(0deg)
+      translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%)
+      translateX(calc(var(--o) * var(--fan-gap)))
+      translateY(calc(var(--o) * var(--o) * 2px))
+      rotate(calc(var(--o) * 2.5deg));
+    opacity: 1;
+  }
 }
 
-.cert-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin-top: 10px;
+/* Hover or keyboard focus lifts the card straight out of the fan so its
+   full face can be read, and brings it to the front of the hand. */
+.cert-fan-card:hover,
+.cert-fan-card.is-focused {
+  transform: translateX(-50%)
+    translateX(calc(var(--o) * var(--fan-gap)))
+    translateY(-26px)
+    rotate(0deg);
+  box-shadow: 0 28px 54px -16px rgba(0, 0, 0, 0.32);
+  z-index: 40;
 }
 
-.cert-arrow {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: #ffffff;
-  color: #111111;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+.cert-fan-card:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
 }
 
-.cert-arrow:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.25);
-}
-
-.cert-arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-  box-shadow: none;
-}
-
-.cert-dots {
-  display: flex;
-  align-items: center;
+/* Fan cards are compact playing cards: logo + year sit together in the
+   top-left corner (the part of the card that stays visible in the hand),
+   with smaller type so the title fits the narrower card. */
+.cert-fan-card .cert-card-top {
+  justify-content: flex-start;
   gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
 }
 
-.cert-dot {
-  width: 9px;
-  height: 9px;
-  border: none;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.18);
-  padding: 0;
-  cursor: pointer;
-  transition: width 0.25s ease, background 0.25s ease;
+.cert-fan-card .cert-card-icon {
+  width: 40px;
+  height: 40px;
 }
 
-.cert-dot:hover {
-  background: rgba(0, 0, 0, 0.35);
+.cert-fan-card .cert-card-title {
+  font-size: 0.88rem;
 }
 
-.cert-dot.active {
-  width: 26px;
-  background: #111111;
+.cert-fan-card .cert-card-issuer {
+  font-size: 0.78rem;
 }
 
-.cert-carousel-hint {
-  text-align: center;
-  font-size: 0.82rem;
-  color: #6b7280;
-  margin-top: 14px;
+.cert-fan-card .cert-card-covers {
+  font-size: 0.8rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The first card's top corner swings left of the hand when it overflows
+   (the fan is wider than the viewport), and a scroll container cannot
+   reach negative scrollLeft — so on narrower screens give the hand a
+   left margin, or the first card's logo would sit half off the edge. */
+@media (max-width: 1100px) {
+  .cert-fan-hand {
+    margin-left: 64px;
+  }
 }
 
 @media (max-width: 640px) {
-  .cert-carousel {
+  .cert-fan {
     margin-top: 20px;
   }
 
-  .cert-slide {
-    padding: 4px 2px 12px;
+  .cert-fan-scroll {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding: 26px 0 40px;
   }
 
-  .cert-nav {
-    gap: 12px;
+  .cert-fan-hand {
+    height: 380px;
+    width: calc(var(--fan-gap, 58px) * 12 + 230px);
+    margin-left: 112px; /* taller cards swing further left — see the 1100px note above */
+  }
+
+  .cert-fan-card {
+    height: 305px;
+    scroll-snap-align: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cert-track {
-    transition: none !important;
+  .cert-fan-card {
+    animation: none;
+    transition: none;
   }
 }
 
@@ -2310,6 +2349,15 @@ html, body {
 @media (max-width: 768px) {
   .page-view {
     padding: 20px 20px 48px 20px;
+  }
+
+  /* The page padding shrinks to 20px here, so the fan's full-bleed
+     breakout must shrink with it — with the desktop -36px it sat
+     16px off the left edge on phones. */
+  .cert-fan {
+    width: calc(100% + 40px);
+    margin-left: -20px;
+    margin-right: -20px;
   }
 
   .detail-hero {
