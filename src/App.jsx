@@ -33,7 +33,7 @@ import {
   certifications
 } from './data/portfolioData';
 import { sound } from './utils/sound';
-import { IssuerLogo } from './components/issuerLogos';
+import { IssuerLogo, ISSUER_LOGOS } from './components/issuerLogos';
 import nitinPhoto from './assets/nitin_editorial.png';
 import nitinOriginal from './assets/nitin.jpg';
 import './App.css';
@@ -219,6 +219,9 @@ export default function App() {
   const [selectedStep, setSelectedStep] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
   const [certIndex, setCertIndex] = useState(0); // certifications carousel: which card is shown
+  const [deckOpen, setDeckOpen] = useState(false); // stacked deck cover open → one-by-one carousel
+  // Issuers shown as tiles on the deck cover (unique, in first-appearance order)
+  const deckIssuers = [...new Set(certifications.map((c) => c.issuerKey))];
   const certTouch = useRef({ startX: 0, dx: 0 }); // swipe tracking for the carousel
   const certSwiped = useRef(false); // set after a swipe so the trailing click doesn't open the detail
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -468,6 +471,9 @@ export default function App() {
 
   const switchView = (view) => {
     sound.click();
+    // Certifications: a fresh entry shows the stacked deck cover; coming
+    // back from a cert detail keeps the carousel open on the same card
+    if (view === 'certifications' && activeView !== 'certDetail') setDeckOpen(false);
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1312,6 +1318,40 @@ export default function App() {
             </p>
           </header>
 
+          {!deckOpen ? (
+          <div className="cert-deck-wrap">
+            <div
+              className="cert-deck"
+              role="button"
+              tabIndex={0}
+              onClick={() => { sound.click(); setDeckOpen(true); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sound.click(); setDeckOpen(true); } }}
+              aria-label="Open certification cards"
+            >
+              <div className="cert-deck-back b1" aria-hidden="true" />
+              <div className="cert-deck-back b2" aria-hidden="true" />
+              <div className="cert-deck-back b3" aria-hidden="true" />
+              <div className="cert-deck-back b4" aria-hidden="true" />
+              <article className="cert-deck-card">
+                <div className="cert-deck-top">
+                  <span className="cert-carousel-count"><Award size={13} /> {certifications.length} VERIFIED BADGES</span>
+                  <span className="cert-deck-explore">Tap to explore <Sparkles size={13} /></span>
+                </div>
+                <h2 className="cert-deck-title">My Certifications</h2>
+                <p className="cert-deck-desc">Click to open and explore verified credentials from Microsoft, GitHub, Oracle, Red Hat, MongoDB, Google Cloud, Cisco, CodeChef, LeetCode and Anthropic.</p>
+                <div className="cert-deck-issuers">
+                  {deckIssuers.map((key) => (
+                    <span className="cert-deck-tile" key={key} title={ISSUER_LOGOS[key].title}>
+                      <IssuerLogo issuer={key} size={26} />
+                      <span className="cert-deck-tile-name">{ISSUER_LOGOS[key].title}</span>
+                    </span>
+                  ))}
+                </div>
+                <span className="cert-deck-open"><Layers size={14} /> Click anywhere to open cards</span>
+              </article>
+            </div>
+          </div>
+          ) : (
           <div className="cert-carousel">
             <div className="cert-carousel-top">
               <span className="cert-carousel-count"><Award size={13} /> {certifications.length} VERIFIED BADGES</span>
@@ -1397,7 +1437,15 @@ export default function App() {
               </button>
             </div>
             <p className="cert-carousel-hint">Swipe, use the arrows or the dots — one card at a time. Tap a card to open it.</p>
+            <button
+              className="cert-stack-btn"
+              onClick={() => { sound.click(); setDeckOpen(false); }}
+              title="Back to the stacked deck"
+            >
+              <Layers size={14} /> Back to deck
+            </button>
           </div>
+          )}
         </div>
       )}
 
