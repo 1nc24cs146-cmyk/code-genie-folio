@@ -1472,6 +1472,25 @@ export default function App() {
             <span className="detail-kicker">CERTIFICATION • {selectedCert.date}</span>
             <h1 className="detail-title">{selectedCert.title}</h1>
             <p className="detail-subtitle">{selectedCert.issuer}</p>
+            {(selectedCert.officialVerifyUrl || selectedCert.certificateFile) && (
+              <div className="detail-hero-actions">
+                <a
+                  href={selectedCert.officialVerifyUrl || selectedCert.certificateFile}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="detail-view-cert-btn"
+                >
+                  <Award size={17} />
+                  <span>View Certificate</span>
+                  <ExternalLink size={15} />
+                </a>
+                <span className="detail-view-cert-note">
+                  {selectedCert.officialVerifyUrl
+                    ? `Opens on ${new URL(selectedCert.officialVerifyUrl).hostname.replace(/^www\./, '')} in a new tab`
+                    : 'Opens the certificate file in a new tab'}
+                </span>
+              </div>
+            )}
           </header>
 
           <div className="detail-body">
@@ -1502,7 +1521,7 @@ export default function App() {
               <section className="detail-section">
                 <h2 className="detail-section-title">Certificate</h2>
                 <div className="cert-viewer">
-                  {selectedCert.certificateFile.endsWith('.pdf') ? (
+                  {selectedCert.certificateFile.endsWith('.pdf') || selectedCert.certificateFile.startsWith('data:application/pdf') ? (
                     <iframe
                       src={selectedCert.certificateFile}
                       title={`${selectedCert.title} — certificate`}

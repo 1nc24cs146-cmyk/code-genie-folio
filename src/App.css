@@ -1794,6 +1794,41 @@ html, body {
   box-shadow: 0 12px 26px -6px rgba(17, 17, 17, 0.45);
 }
 
+/* ---- Prominent "View Certificate" button on cert detail pages ---- */
+.detail-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.detail-view-cert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 26px;
+  border-radius: 9999px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -8px rgba(17, 17, 17, 0.45);
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-spring);
+}
+
+.detail-view-cert-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -8px rgba(17, 17, 17, 0.5);
+}
+
+.detail-view-cert-note {
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
 /* ---- Certifications carousel: one card at a time, no auto-advance ---- */
 .cert-carousel {
   max-width: 760px;

@@ -498,21 +498,27 @@ export const projects = [
 export const certifications = [
   // certificateFile (optional): path to the REAL certificate document
   // (image or PDF) under public/certs/ — e.g. 'certs/microsoft-ai-agents.jpg'.
-  // Shown as a full viewer on the cert detail page when set. 11 of the
+  // Shown as a full viewer on the cert detail page when set. 8 of the
   // 13 certs have photos downloaded from the user's LinkedIn (Nov 2026);
-  // the photos are LinkedIn's 480px copies, so send full-resolution files
-  // for a crisper view. No file: Microsoft AI Research Agents (its
-  // OneDrive file could not be downloaded — the saved printout is a
-  // cropped viewer screenshot, not the certificate itself; official
-  // credential link instead) and LeetCode (no certificate exists — he
-  // solves problems there; the entry links to his profile instead).
+  // the photos are LinkedIn's 480px copies, upscaled to ~1936px, so send
+  // full-resolution files for a crisper view. 3 certs use real PDFs the
+  // user sent directly (Nov 2026): GitHub Copilot, Claude 101 and Claude
+  // Code 101. No file: Microsoft AI Research Agents (its OneDrive file
+  // could not be downloaded — the saved printout is a cropped viewer
+  // screenshot, not the certificate itself; official credential link
+  // instead) and LeetCode (no certificate exists — he solves problems
+  // there; the entry links to his profile instead). The 8 OneDrive viewer
+  // PDFs (Nov 2026) were all rejected too: every one is a OneDrive UI
+  // printout with the info pane covering the certificate, so the sharp
+  // JPGs stay for those 8 certs.
   {
     title: 'Microsoft Applied Skills: AI Research Agents',
     issuer: 'Microsoft — Generate Reports with AI Research Agents',
     issuerKey: 'microsoft',
     date: '2026',
     whatItCovers: 'Building agents that research a topic and generate structured reports with AI.',
-    credentialUrl: 'https://learn.microsoft.com/api/credentials/share/en-gb/NITINKUMARHIREMATH-9737/6849271A91883831?sharingId'
+    credentialUrl: 'https://learn.microsoft.com/api/credentials/share/en-gb/NITINKUMARHIREMATH-9737/6849271A91883831?sharingId',
+    officialVerifyUrl: 'https://learn.microsoft.com/api/credentials/share/en-gb/NITINKUMARHIREMATH-9737/6849271A91883831?sharingId'
   },
   {
     title: 'Microsoft GitHub Copilot',
@@ -520,8 +526,9 @@ export const certifications = [
     issuerKey: 'github',
     date: '2025',
     whatItCovers: 'AI pair programming — completions, chat and agent mode in the editor.',
-    credentialUrl: 'https://learn.microsoft.com/',
-    certificateFile: 'certs/cert-github-copilot.jpg'
+    credentialUrl: 'https://learn.microsoft.com/en-us/users/nitinkumarhiremath-9737/credentials/certification/github-copilot?tab=credentials-tab',
+    officialVerifyUrl: 'https://learn.microsoft.com/en-us/users/nitinkumarhiremath-9737/credentials/certification/github-copilot?tab=credentials-tab',
+    certificateFile: 'certs/cert-github-copilot.pdf'
   },
   {
     title: 'Claude Code 101',
@@ -530,7 +537,8 @@ export const certifications = [
     date: '2026',
     whatItCovers: 'Using Claude Code — Anthropic’s AI coding assistant in the terminal, from setup to real workflows.',
     credentialUrl: 'https://www.anthropic.com/',
-    certificateFile: 'certs/cert-claude-code-101.jpg'
+    officialVerifyUrl: 'https://www.anthropic.com/',
+    certificateFile: 'certs/cert-claude-code-101.pdf'
   },
   {
     title: 'Claude 101',
@@ -539,7 +547,8 @@ export const certifications = [
     date: '2026',
     whatItCovers: 'Introduction to Claude — working with Anthropic’s AI assistant for everyday tasks and problem-solving.',
     credentialUrl: 'https://www.anthropic.com/',
-    certificateFile: 'certs/cert-claude-101.jpg'
+    officialVerifyUrl: 'https://www.anthropic.com/',
+    certificateFile: 'certs/cert-claude-101.pdf'
   },
   {
     title: 'Oracle Java Fundamentals',
@@ -556,7 +565,8 @@ export const certifications = [
     issuerKey: 'redhat',
     date: '2024',
     whatItCovers: 'Enterprise Java: building and deploying Java EE applications.',
-    credentialUrl: 'https://www.redhat.com/',
+    credentialUrl: 'https://www.credly.com/badges/8ab0a662-0c95-416b-94b6-278b91d35265',
+    officialVerifyUrl: 'https://www.credly.com/badges/8ab0a662-0c95-416b-94b6-278b91d35265',
     certificateFile: 'certs/cert-redhat-java-ee.jpg'
   },
   {
@@ -601,7 +611,8 @@ export const certifications = [
     issuerKey: 'redhat',
     date: '2024',
     whatItCovers: 'Python programming for automation and application development.',
-    credentialUrl: 'https://www.redhat.com/',
+    credentialUrl: 'https://www.credly.com/badges/57f47a69-252d-4fa0-bfd9-1bf32a155e66',
+    officialVerifyUrl: 'https://www.credly.com/badges/57f47a69-252d-4fa0-bfd9-1bf32a155e66',
     certificateFile: 'certs/cert-redhat-python.jpg'
   },
   {
@@ -610,7 +621,8 @@ export const certifications = [
     issuerKey: 'codechef',
     date: '2024',
     whatItCovers: 'Competitive programming: 500+ problems solved on CodeChef.',
-    credentialUrl: 'https://www.codechef.com/',
+    credentialUrl: 'https://www.codechef.com/certificates/verify',
+    officialVerifyUrl: 'https://www.codechef.com/certificates/verify',
     certificateFile: 'certs/cert-codechef-500.jpg'
   },
   {
