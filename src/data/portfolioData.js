@@ -1,7 +1,12 @@
-import thumbInterviewX from '../assets/thumb_interviewx.jpg';
 import thumbAero from '../assets/thumb_aero.jpg';
 import thumbAgent from '../assets/thumb_agent.jpg';
 import thumbBlockchain from '../assets/thumb_blockchain.jpg';
+import logoInterviewX from '../assets/logo_interviewx.png';
+import imgLostLink from '../assets/img_lostlink.jpg';
+import logoAero from '../assets/logo_aero.svg';
+import logoVyntra from '../assets/logo_vyntra.png';
+import logoAITestNova from '../assets/logo_aitestnova.png';
+import logoApiDiya from '../assets/logo_apidiya.png';
 
 export const portfolioInfo = {
   name: 'Nitinkumar Hiremath',
@@ -190,7 +195,7 @@ export const projects = [
     subtitle: 'AI Mock Interview Platform',
     tag: 'Featured AI Platform',
     year: '2025',
-    image: thumbInterviewX,
+    image: logoInterviewX,
     description:
       'An enterprise-grade, full-stack AI interview preparation platform featuring real-time speech evaluation, Web Speech API & Whisper transcription, ATS resume scoring, 1,200+ engineering colleges dataset, and instant feedback. Built as a cross-platform PWA with automated version sync and native notifications.',
     whatItDoes:
@@ -215,7 +220,7 @@ export const projects = [
     subtitle: '1st Place — INNOVATE 2.0 Hackathon 2026',
     tag: 'Hackathon Winner',
     year: '2026',
-    image: thumbInterviewX,
+    image: imgLostLink,
     description:
       'Lost-item matching platform for NCET students — report lost items, match found items privately, and get notified on WhatsApp and email when a match or delivery happens. 1st place, INNOVATE 2.0 Hackathon 2026.',
     whatItDoes:
@@ -268,7 +273,7 @@ export const projects = [
     subtitle: '3D Telemetry',
     tag: 'Real-Time Earth Intelligence',
     year: '2024',
-    image: thumbAero,
+    image: logoAero,
     description:
       'A real-time planetary monitoring and disaster analytics console built with CesiumJS and Google Photorealistic 3D Tiles. Features live global ADS-B flight telemetry, marine vessel AIS tracking, orbital satellite propagation, NASA FIRMS wildfire detection, and an ML-driven Flash Flood Prediction system (XGBoost, 99.8% recall).',
     whatItDoes:
@@ -372,7 +377,7 @@ export const projects = [
     subtitle: 'Local-First AI Extension for Antigravity',
     tag: 'AI Developer Tool',
     year: '2025',
-    image: thumbAgent,
+    image: logoVyntra,
     description:
       'Local-first AI extension for Antigravity (formerly LocalNest) with Ask / Plan / Agent modes, reviewable proposals, approved commands only, undo, and Ollama running locally by default. All data stays on the user’s device.',
     whatItDoes:
@@ -397,7 +402,7 @@ export const projects = [
     subtitle: 'AI Test-Generation Extension',
     tag: 'AI Developer Tool',
     year: '2025',
-    image: thumbInterviewX,
+    image: logoAITestNova,
     description:
       'AI-powered test-generation extension that writes tests for your code automatically. Live product page with live version and download counts.',
     whatItDoes:
@@ -421,7 +426,7 @@ export const projects = [
     subtitle: 'API Testing Workspace Extension',
     tag: 'API Developer Tool',
     year: '2025',
-    image: thumbBlockchain,
+    image: logoApiDiya,
     description:
       'API testing workspace extension — collections, environments, test suites and mocks, with secrets stored only in the OS keychain. All data stays on the user’s device.',
     whatItDoes:
