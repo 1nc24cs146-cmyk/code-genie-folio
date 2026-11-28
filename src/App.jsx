@@ -31,7 +31,7 @@ import {
   certifications
 } from './data/portfolioData';
 import { sound } from './utils/sound';
-import { IssuerLogo } from './components/issuerLogos';
+import { IssuerLogo, ISSUER_LOGOS } from './components/issuerLogos';
 import nitinPhoto from './assets/nitin_editorial.png';
 import nitinOriginal from './assets/nitin.jpg';
 import './App.css';
@@ -216,6 +216,7 @@ export default function App() {
   const flipTimer = useRef(null);
   const [selectedStep, setSelectedStep] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
+  const [deckOpen, setDeckOpen] = useState(false); // certifications deck: stacked / fanned out
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -463,6 +464,7 @@ export default function App() {
 
   const switchView = (view) => {
     sound.click();
+    if (view === 'certifications') setDeckOpen(false); // deck starts stacked
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1030,10 +1032,21 @@ export default function App() {
           </header>
 
           <div className="page-body">
-            <p className="page-text">{portfolioInfo.bio}</p>
-            <blockquote className="page-quote">
-              “{portfolioInfo.quote}”
-            </blockquote>
+            <div className="about-intro">
+              <div className="about-intro-text">
+                <p className="page-text">{portfolioInfo.bio}</p>
+                <blockquote className="page-quote">
+                  “{portfolioInfo.quote}”
+                </blockquote>
+              </div>
+              <figure className="about-photo-frame tilt-3d" {...tiltProps(8)}>
+                <img src={nitinOriginal} alt="Nitinkumar Hiremath" className="about-photo-img" />
+                <figcaption className="about-photo-caption">
+                  <strong>Nitinkumar Hiremath</strong>
+                  <span>B.E. Computer Science · NCET, Bengaluru</span>
+                </figcaption>
+              </figure>
+            </div>
 
             <div className="about-meta-grid">
               <div>
@@ -1251,38 +1264,80 @@ export default function App() {
           </div>
 
           <header className="page-header">
-            <span className="page-kicker">CREDENTIALS</span>
-            <h1 className="page-title">Industry Certifications</h1>
+            <span className="page-kicker cert-kicker"><Award size={13} /> VERIFIED CREDENTIALS</span>
+            <h1 className="page-title">My Certifications</h1>
             <p className="page-subtitle">
-              Recognized credentials in AI, Cloud, Java, Databases and Python. Tap any certification to open its full page.
+              Official credentials & competitive rankings in AI, Cloud, Java, Databases and Python.
             </p>
           </header>
 
-          <div className="certs-grid">
-            {certifications.map((c, idx) => (
-              <article
-                key={idx}
-                className="cert-card tilt-3d"
-                {...tiltProps(6)}
-                onClick={() => openCert(c)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === 'Enter') openCert(c); }}
-                style={{ animationDelay: `${Math.min(idx, 5) * 0.06}s` }}
-              >
-                <div className="cert-card-top">
-                  <span className="cert-card-icon" title={c.issuer}>
-                    <IssuerLogo issuer={c.issuerKey} size={26} />
-                  </span>
-                  <span className="cert-card-date">{c.date}</span>
+          {!deckOpen ? (
+            <div
+              className="cert-deck"
+              onClick={() => { sound.click(); setDeckOpen(true); }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sound.click(); setDeckOpen(true); } }}
+              aria-label="Open certification cards"
+            >
+              <div className="cert-deck-back cert-deck-b1" aria-hidden="true" />
+              <div className="cert-deck-back cert-deck-b2" aria-hidden="true" />
+              <div className="cert-deck-back cert-deck-b3" aria-hidden="true" />
+              <div className="cert-deck-back cert-deck-b4" aria-hidden="true" />
+              <div className="cert-deck-top">
+                <div className="cert-deck-top-row">
+                  <span className="cert-deck-count"><Award size={13} /> {certifications.length} VERIFIED BADGES</span>
+                  <span className="cert-deck-explore">Tap to explore <Sparkles size={14} /></span>
                 </div>
-                <h3 className="cert-card-title">{c.title}</h3>
-                <p className="cert-card-issuer">{c.issuer}</p>
-                <p className="cert-card-covers">{c.whatItCovers}</p>
-                <span className="project-open-hint">Open full page →</span>
-              </article>
-            ))}
-          </div>
+                <h2 className="cert-deck-title">My Certifications</h2>
+                <p className="cert-deck-desc">
+                  Click to unstack and explore verified credentials from Microsoft, Oracle, Cisco, Red Hat, MongoDB, Google Cloud, GitHub, CodeChef and LeetCode.
+                </p>
+                <div className="cert-deck-tiles">
+                  {[...new Set(certifications.map((c) => c.issuerKey))].map((key) => (
+                    <div className="cert-deck-tile" key={key}>
+                      <IssuerLogo issuer={key} size={30} />
+                      <span>{ISSUER_LOGOS[key].title}</span>
+                    </div>
+                  ))}
+                </div>
+                <span className="cert-deck-open-btn"><Layers size={15} /> Click anywhere to open cards</span>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="cert-deck-restack-row">
+                <button className="cert-deck-restack" onClick={() => setDeckOpen(false)}>
+                  <ArrowLeft size={14} /> Stack cards
+                </button>
+              </div>
+              <div className="certs-grid">
+                {certifications.map((c, idx) => (
+                  <article
+                    key={idx}
+                    className="cert-card tilt-3d"
+                    {...tiltProps(6)}
+                    onClick={() => openCert(c)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => { if (e.key === 'Enter') openCert(c); }}
+                    style={{ animationDelay: `${Math.min(idx, 5) * 0.06}s` }}
+                  >
+                    <div className="cert-card-top">
+                      <span className="cert-card-icon" title={c.issuer}>
+                        <IssuerLogo issuer={c.issuerKey} size={26} />
+                      </span>
+                      <span className="cert-card-date">{c.date}</span>
+                    </div>
+                    <h3 className="cert-card-title">{c.title}</h3>
+                    <p className="cert-card-issuer">{c.issuer}</p>
+                    <p className="cert-card-covers">{c.whatItCovers}</p>
+                    <span className="project-open-hint">Open full page →</span>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
 
