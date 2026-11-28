@@ -1794,15 +1794,158 @@ html, body {
   box-shadow: 0 12px 26px -6px rgba(17, 17, 17, 0.45);
 }
 
-/* ---- Certifications grid ---- */
-.certs-grid {
-  max-width: 1080px;
+/* ---- Certifications carousel: one card at a time, no auto-advance ---- */
+.cert-carousel {
+  max-width: 760px;
   width: 100%;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  perspective: 1200px;
+  margin: 28px auto 0;
+}
+
+.cert-carousel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cert-carousel-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 5px 11px;
+  border-radius: 9999px;
+}
+
+.cert-carousel-pos {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #6b7280;
+  font-variant-numeric: tabular-nums;
+}
+
+.cert-viewport {
+  overflow: hidden;
+  border-radius: 18px;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.cert-viewport:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 4px;
+}
+
+.cert-track {
+  display: flex;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.cert-slide {
+  flex: 0 0 100%;
+  display: flex;
+  justify-content: center;
+  padding: 6px 10px 14px;
+}
+
+.cert-slide .cert-card {
+  width: min(560px, 100%);
+}
+
+.cert-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.cert-arrow {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #ffffff;
+  color: #111111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.cert-arrow:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.25);
+}
+
+.cert-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.cert-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cert-dot {
+  width: 9px;
+  height: 9px;
+  border: none;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.18);
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.cert-dot:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.cert-dot.active {
+  width: 26px;
+  background: #111111;
+}
+
+.cert-carousel-hint {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #6b7280;
+  margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+  .cert-carousel {
+    margin-top: 20px;
+  }
+
+  .cert-slide {
+    padding: 4px 2px 12px;
+  }
+
+  .cert-nav {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-track {
+    transition: none !important;
+  }
 }
 
 .cert-card {
@@ -1909,198 +2052,6 @@ html, body {
   margin-bottom: 12px;
 }
 
-/* ---- Certifications deck (stacked cards that unstack on click) ---- */
-.cert-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #fef3c7;
-  color: #92400e;
-  padding: 5px 12px;
-  border-radius: 9999px;
-}
-
-.cert-deck {
-  position: relative;
-  max-width: 560px;
-  width: 100%;
-  margin: 44px auto 0;
-  cursor: pointer;
-}
-
-.cert-deck-back {
-  position: absolute;
-  inset: 0;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 24px;
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.18);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.cert-deck-b1 { transform: rotate(-5deg) translate(-18px, 8px); }
-.cert-deck-b2 { transform: rotate(4deg) translate(16px, 6px); }
-.cert-deck-b3 { transform: rotate(-2deg) translate(-8px, -6px); }
-.cert-deck-b4 { transform: rotate(2.5deg) translate(10px, -8px); }
-
-.cert-deck:hover .cert-deck-b1 { transform: rotate(-7deg) translate(-26px, 10px); }
-.cert-deck:hover .cert-deck-b2 { transform: rotate(6deg) translate(24px, 8px); }
-.cert-deck:hover .cert-deck-b3 { transform: rotate(-3deg) translate(-12px, -10px); }
-.cert-deck:hover .cert-deck-b4 { transform: rotate(4deg) translate(16px, -12px); }
-
-.cert-deck-top {
-  position: relative;
-  z-index: 1;
-  background:
-    radial-gradient(140px 140px at 88% 0%, rgba(245, 158, 11, 0.16), transparent 70%),
-    #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 24px;
-  padding: 28px 28px 24px;
-  box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.22);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.cert-deck:hover .cert-deck-top {
-  transform: translateY(-4px);
-}
-
-.cert-deck-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.cert-deck-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 5px 11px;
-  border-radius: 9999px;
-}
-
-.cert-deck-explore {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--accent-gold);
-}
-
-.cert-deck-title {
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  font-weight: 700;
-  color: #111111;
-  margin: 18px 0 8px;
-  line-height: 1.15;
-}
-
-.cert-deck-desc {
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: #4b5563;
-  margin-bottom: 18px;
-}
-
-.cert-deck-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  background: #f7f5ef;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: 16px;
-  padding: 14px;
-}
-
-.cert-deck-tile {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  border-radius: 12px;
-  padding: 12px 6px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #374151;
-  text-align: center;
-}
-
-.cert-deck-open-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: fit-content;
-  margin: 20px auto 0;
-  background: #111111;
-  color: #ffffff;
-  font-size: 0.9rem;
-  font-weight: 700;
-  padding: 12px 22px;
-  border-radius: 9999px;
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.4);
-}
-
-.cert-deck-restack-row {
-  max-width: 1080px;
-  width: 100%;
-  margin: 0 auto 18px;
-}
-
-.cert-deck-restack {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  border-radius: 9999px;
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #374151;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.cert-deck-restack:hover {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.25);
-}
-
-@media (max-width: 640px) {
-  .cert-deck {
-    margin-top: 28px;
-  }
-
-  .cert-deck-top {
-    padding: 22px 20px;
-  }
-
-  .cert-deck-title {
-    font-size: 1.6rem;
-  }
-
-  .cert-deck-tiles {
-    gap: 8px;
-    padding: 10px;
-  }
-
-  .cert-deck-tile {
-    font-size: 0.66rem;
-    padding: 10px 4px 8px;
-  }
-}
-
 /* ---- Certificate document viewer (shows only when a real file exists) ---- */
 .cert-viewer-img {
   width: 100%;
@@ -2134,8 +2085,7 @@ html, body {
 }
 
 @media (max-width: 1024px) {
-  .projects-grid,
-  .certs-grid {
+  .projects-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -2149,8 +2099,7 @@ html, body {
     padding: 26px 22px;
   }
 
-  .projects-grid,
-  .certs-grid {
+  .projects-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2247,8 +2196,7 @@ html, body {
   animation: floatIn3d 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.projects-grid > *,
-.certs-grid > * {
+.projects-grid > * {
   animation: floatIn3d 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -2282,7 +2230,6 @@ html, body {
   .modal-dialog,
   .page-view,
   .projects-grid > *,
-  .certs-grid > *,
   .profile-left-col > *,
   .timeline-anim {
     animation-name: fadeIn;
@@ -2296,7 +2243,6 @@ html, body {
   .modal-dialog,
   .page-view,
   .projects-grid > *,
-  .certs-grid > *,
   .profile-left-col > *,
   .timeline-anim {
     animation: none !important;

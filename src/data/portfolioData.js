@@ -25,7 +25,7 @@ export const portfolioInfo = {
   quote:
     'Building innovative and scalable applications with a passion for Generative AI and Intelligent Systems.',
   bio:
-    'CSE undergraduate at Nagarjuna College of Engineering and Technology (NCET), Bengaluru (2024–2028), building resilient full-stack web apps, intelligent autonomous systems and scalable backends. Stack: Java, Python, TypeScript, React.js, Node.js, FastAPI, SQL/NoSQL (MySQL, MongoDB, Supabase). Focus: Generative AI, multimodal agents, workflow automation. 500+ algorithmic problems solved across CodeChef and LeetCode. 10+ verified certifications from Microsoft, Oracle, Cisco, Red Hat, MongoDB.',
+    'CSE undergraduate at Nagarjuna College of Engineering and Technology (NCET), Bengaluru (2024–2028), building resilient full-stack web apps, intelligent autonomous systems and scalable backends. Stack: Java, Python, TypeScript, React.js, Node.js, FastAPI, SQL/NoSQL (MySQL, MongoDB, Supabase). Focus: Generative AI, multimodal agents, workflow automation. 500+ algorithmic problems solved across CodeChef and LeetCode. 13 verified certifications from Microsoft, Oracle, Cisco, Red Hat, MongoDB, Anthropic and more.',
   stats: [
     {
       value: '500+',
@@ -33,9 +33,9 @@ export const portfolioInfo = {
       sub: 'CodeChef & LeetCode'
     },
     {
-      value: '10+',
+      value: '13',
       label: 'Industry Certifications',
-      sub: 'Microsoft, Oracle, Cisco, Red Hat, MongoDB'
+      sub: 'Microsoft, Oracle, Cisco, Red Hat, MongoDB, Anthropic'
     },
     {
       value: '12',
@@ -498,17 +498,19 @@ export const projects = [
 export const certifications = [
   // certificateFile (optional): path to the REAL certificate document
   // (image or PDF) under public/certs/ — e.g. 'certs/microsoft-ai-agents.jpg'.
-  // Shown as a full viewer on the cert detail page when set. 9 of the
-  // 11 certs have photos downloaded from the user's LinkedIn (Nov 2026);
+  // Shown as a full viewer on the cert detail page when set. 11 of the
+  // 13 certs have photos downloaded from the user's LinkedIn (Nov 2026);
   // the photos are LinkedIn's 480px copies, so send full-resolution files
-  // for a crisper view. Still missing: Microsoft AI Research Agents (no
-  // image on LinkedIn — official credential link instead) and LeetCode
-  // (no LinkedIn entry at all).
+  // for a crisper view. No file: Microsoft AI Research Agents (its
+  // OneDrive file could not be downloaded — the saved printout is a
+  // cropped viewer screenshot, not the certificate itself; official
+  // credential link instead) and LeetCode (no certificate exists — he
+  // solves problems there; the entry links to his profile instead).
   {
     title: 'Microsoft Applied Skills: AI Research Agents',
     issuer: 'Microsoft — Generate Reports with AI Research Agents',
     issuerKey: 'microsoft',
-    date: '2025',
+    date: '2026',
     whatItCovers: 'Building agents that research a topic and generate structured reports with AI.',
     credentialUrl: 'https://learn.microsoft.com/api/credentials/share/en-gb/NITINKUMARHIREMATH-9737/6849271A91883831?sharingId'
   },
@@ -520,6 +522,24 @@ export const certifications = [
     whatItCovers: 'AI pair programming — completions, chat and agent mode in the editor.',
     credentialUrl: 'https://learn.microsoft.com/',
     certificateFile: 'certs/cert-github-copilot.jpg'
+  },
+  {
+    title: 'Claude Code 101',
+    issuer: 'Anthropic — Claude Code',
+    issuerKey: 'anthropic',
+    date: '2026',
+    whatItCovers: 'Using Claude Code — Anthropic’s AI coding assistant in the terminal, from setup to real workflows.',
+    credentialUrl: 'https://www.anthropic.com/',
+    certificateFile: 'certs/cert-claude-code-101.jpg'
+  },
+  {
+    title: 'Claude 101',
+    issuer: 'Anthropic — Claude',
+    issuerKey: 'anthropic',
+    date: '2026',
+    whatItCovers: 'Introduction to Claude — working with Anthropic’s AI assistant for everyday tasks and problem-solving.',
+    credentialUrl: 'https://www.anthropic.com/',
+    certificateFile: 'certs/cert-claude-101.jpg'
   },
   {
     title: 'Oracle Java Fundamentals',
@@ -598,7 +618,7 @@ export const certifications = [
     issuer: 'LeetCode — Data Structures & DSA',
     issuerKey: 'leetcode',
     date: '2024',
-    whatItCovers: 'Data structures and algorithms problem solving on LeetCode.',
-    credentialUrl: 'https://leetcode.com/u/Nitin_810'
+    whatItCovers: 'Data structures and algorithms problem solving on LeetCode — 500+ problems solved. LeetCode issues no certificate for problem solving, so this entry links to the live profile instead.',
+    profileUrl: 'https://leetcode.com/u/Nitin_810'
   }
 ];

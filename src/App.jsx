@@ -9,6 +9,8 @@ import {
   Send,
   Menu,
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   X,
   ExternalLink,
   GraduationCap,
@@ -31,7 +33,7 @@ import {
   certifications
 } from './data/portfolioData';
 import { sound } from './utils/sound';
-import { IssuerLogo, ISSUER_LOGOS } from './components/issuerLogos';
+import { IssuerLogo } from './components/issuerLogos';
 import nitinPhoto from './assets/nitin_editorial.png';
 import nitinOriginal from './assets/nitin.jpg';
 import './App.css';
@@ -216,7 +218,9 @@ export default function App() {
   const flipTimer = useRef(null);
   const [selectedStep, setSelectedStep] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
-  const [deckOpen, setDeckOpen] = useState(false); // certifications deck: stacked / fanned out
+  const [certIndex, setCertIndex] = useState(0); // certifications carousel: which card is shown
+  const certTouch = useRef({ startX: 0, dx: 0 }); // swipe tracking for the carousel
+  const certSwiped = useRef(false); // set after a swipe so the trailing click doesn't open the detail
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -464,10 +468,6 @@ export default function App() {
 
   const switchView = (view) => {
     sound.click();
-    // Deck starts stacked on a fresh entry — but when coming back from a
-    // cert detail page, keep it open so all 11 individual cards stay
-    // visible instead of hiding behind the deck again.
-    if (view === 'certifications' && activeView !== 'certDetail') setDeckOpen(false);
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -503,10 +503,48 @@ export default function App() {
   };
 
   const openCert = (c) => {
+    // A swipe's trailing click must not open the detail page
+    if (certSwiped.current) return;
     sound.click();
+    // Remember which card was opened, so going back lands on the same card
+    setCertIndex(certifications.indexOf(c));
     setSelectedCert(c);
     setActiveView('certDetail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // --- Certifications carousel: one card at a time, no auto-advance ---
+  const goToCert = (i) => {
+    sound.click();
+    setCertIndex(Math.max(0, Math.min(certifications.length - 1, i)));
+  };
+  const prevCert = () => goToCert(certIndex - 1);
+  const nextCert = () => goToCert(certIndex + 1);
+
+  const handleCertKey = (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); nextCert(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCert(); }
+    else if (e.key === 'Home') { e.preventDefault(); goToCert(0); }
+    else if (e.key === 'End') { e.preventDefault(); goToCert(certifications.length - 1); }
+  };
+
+  const onCertTouchStart = (e) => {
+    certTouch.current = { startX: e.touches[0].clientX, dx: 0 };
+  };
+  const onCertTouchMove = (e) => {
+    certTouch.current.dx = e.touches[0].clientX - certTouch.current.startX;
+  };
+  const onCertTouchEnd = () => {
+    const dx = certTouch.current.dx;
+    certTouch.current.dx = 0;
+    if (Math.abs(dx) > 50) {
+      // A real swipe: move exactly one card and swallow the click that
+      // follows the finger lifting, so the card doesn't open by accident
+      certSwiped.current = true;
+      setTimeout(() => { certSwiped.current = false; }, 150);
+      if (dx < 0) nextCert();
+      else prevCert();
+    }
   };
 
   const handleCopyEmail = () => {
@@ -1251,7 +1289,7 @@ export default function App() {
       )}
 
       {/* ==========================================================
-          VIEW: CERTIFICATIONS (full page grid)
+          VIEW: CERTIFICATIONS (full page carousel, one card at a time)
           ========================================================== */}
       {activeView === 'certifications' && (
         <div className="view-container page-view certs-view">
@@ -1274,73 +1312,92 @@ export default function App() {
             </p>
           </header>
 
-          {!deckOpen ? (
-            <div
-              className="cert-deck"
-              onClick={() => { sound.click(); setDeckOpen(true); }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sound.click(); setDeckOpen(true); } }}
-              aria-label="Open certification cards"
-            >
-              <div className="cert-deck-back cert-deck-b1" aria-hidden="true" />
-              <div className="cert-deck-back cert-deck-b2" aria-hidden="true" />
-              <div className="cert-deck-back cert-deck-b3" aria-hidden="true" />
-              <div className="cert-deck-back cert-deck-b4" aria-hidden="true" />
-              <div className="cert-deck-top">
-                <div className="cert-deck-top-row">
-                  <span className="cert-deck-count"><Award size={13} /> {certifications.length} VERIFIED BADGES</span>
-                  <span className="cert-deck-explore">Tap to explore <Sparkles size={14} /></span>
-                </div>
-                <h2 className="cert-deck-title">My Certifications</h2>
-                <p className="cert-deck-desc">
-                  Click to unstack and explore verified credentials from Microsoft, Oracle, Cisco, Red Hat, MongoDB, Google Cloud, GitHub, CodeChef and LeetCode.
-                </p>
-                <div className="cert-deck-tiles">
-                  {[...new Set(certifications.map((c) => c.issuerKey))].map((key) => (
-                    <div className="cert-deck-tile" key={key}>
-                      <IssuerLogo issuer={key} size={30} />
-                      <span>{ISSUER_LOGOS[key].title}</span>
-                    </div>
-                  ))}
-                </div>
-                <span className="cert-deck-open-btn"><Layers size={15} /> Click anywhere to open cards</span>
-              </div>
+          <div className="cert-carousel">
+            <div className="cert-carousel-top">
+              <span className="cert-carousel-count"><Award size={13} /> {certifications.length} VERIFIED BADGES</span>
+              <span className="cert-carousel-pos">{certIndex + 1} / {certifications.length}</span>
             </div>
-          ) : (
-            <>
-              <div className="cert-deck-restack-row">
-                <button className="cert-deck-restack" onClick={() => setDeckOpen(false)}>
-                  <ArrowLeft size={14} /> Stack cards
-                </button>
-              </div>
-              <div className="certs-grid">
+
+            <div
+              className="cert-viewport"
+              tabIndex={0}
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Certifications carousel"
+              onKeyDown={handleCertKey}
+              onTouchStart={onCertTouchStart}
+              onTouchMove={onCertTouchMove}
+              onTouchEnd={onCertTouchEnd}
+            >
+              <div
+                className="cert-track"
+                style={{ transform: `translateX(-${certIndex * 100}%)`, transition: prefersReducedMotion ? 'none' : undefined }}
+              >
                 {certifications.map((c, idx) => (
-                  <article
+                  <div
+                    className="cert-slide"
                     key={idx}
-                    className="cert-card tilt-3d"
-                    {...tiltProps(6)}
-                    onClick={() => openCert(c)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter') openCert(c); }}
-                    style={{ animationDelay: `${Math.min(idx, 5) * 0.06}s` }}
+                    aria-hidden={idx !== certIndex}
+                    aria-roledescription="slide"
+                    aria-label={`${idx + 1} of ${certifications.length}`}
                   >
-                    <div className="cert-card-top">
-                      <span className="cert-card-icon" title={c.issuer}>
-                        <IssuerLogo issuer={c.issuerKey} size={26} />
-                      </span>
-                      <span className="cert-card-date">{c.date}</span>
-                    </div>
-                    <h3 className="cert-card-title">{c.title}</h3>
-                    <p className="cert-card-issuer">{c.issuer}</p>
-                    <p className="cert-card-covers">{c.whatItCovers}</p>
-                    <span className="project-open-hint">Open full page →</span>
-                  </article>
+                    <article
+                      className="cert-card tilt-3d"
+                      {...tiltProps(6)}
+                      onClick={() => openCert(c)}
+                      role="button"
+                      tabIndex={idx === certIndex ? 0 : -1}
+                      onKeyDown={(e) => { if (e.key === 'Enter') openCert(c); }}
+                    >
+                      <div className="cert-card-top">
+                        <span className="cert-card-icon" title={c.issuer}>
+                          <IssuerLogo issuer={c.issuerKey} size={26} />
+                        </span>
+                        <span className="cert-card-date">{c.date}</span>
+                      </div>
+                      <h3 className="cert-card-title">{c.title}</h3>
+                      <p className="cert-card-issuer">{c.issuer}</p>
+                      <p className="cert-card-covers">{c.whatItCovers}</p>
+                      <span className="project-open-hint">Open full page →</span>
+                    </article>
+                  </div>
                 ))}
               </div>
-            </>
-          )}
+            </div>
+
+            <div className="cert-nav">
+              <button
+                className="cert-arrow"
+                onClick={prevCert}
+                disabled={certIndex === 0}
+                aria-label="Previous certification"
+                title="Previous certification"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="cert-dots" role="tablist" aria-label="Choose certification">
+                {certifications.map((c, idx) => (
+                  <button
+                    key={idx}
+                    className={`cert-dot${idx === certIndex ? ' active' : ''}`}
+                    onClick={() => goToCert(idx)}
+                    aria-label={`Go to ${c.title}`}
+                    aria-current={idx === certIndex}
+                  />
+                ))}
+              </div>
+              <button
+                className="cert-arrow"
+                onClick={nextCert}
+                disabled={certIndex === certifications.length - 1}
+                aria-label="Next certification"
+                title="Next certification"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+            <p className="cert-carousel-hint">Swipe, use the arrows or the dots — one card at a time. Tap a card to open it.</p>
+          </div>
         </div>
       )}
 
@@ -1374,6 +1431,24 @@ export default function App() {
               <h2 className="detail-section-title">What it covers</h2>
               <p className="detail-text">{selectedCert.whatItCovers}</p>
             </section>
+
+            {selectedCert.profileUrl && (
+              <section className="detail-section">
+                <h2 className="detail-section-title">Profile</h2>
+                <p className="detail-text">500+ problems solved — view the live LeetCode profile.</p>
+                <div className="detail-actions">
+                  <a
+                    href={selectedCert.profileUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="detail-link-btn"
+                  >
+                    <ExternalLink size={15} />
+                    <span>View LeetCode Profile</span>
+                  </a>
+                </div>
+              </section>
+            )}
 
             {selectedCert.certificateFile && (
               <section className="detail-section">
