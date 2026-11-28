@@ -498,16 +498,19 @@ export const projects = [
 export const certifications = [
   // certificateFile (optional): path to the REAL certificate document
   // (image or PDF) under public/certs/ — e.g. 'certs/microsoft-ai-agents.jpg'.
-  // Shown as a full viewer on the cert detail page when set. None of the
-  // 11 certs has a file yet (searched repo, workspace and media library,
-  // Nov 2026) — send the files and add the path here; nothing is faked.
+  // Shown as a full viewer on the cert detail page when set. 9 of the
+  // 11 certs have photos downloaded from the user's LinkedIn (Nov 2026);
+  // the photos are LinkedIn's 480px copies, so send full-resolution files
+  // for a crisper view. Still missing: Microsoft AI Research Agents (no
+  // image on LinkedIn — official credential link instead) and LeetCode
+  // (no LinkedIn entry at all).
   {
     title: 'Microsoft Applied Skills: AI Research Agents',
     issuer: 'Microsoft — Generate Reports with AI Research Agents',
     issuerKey: 'microsoft',
     date: '2025',
     whatItCovers: 'Building agents that research a topic and generate structured reports with AI.',
-    credentialUrl: 'https://learn.microsoft.com/'
+    credentialUrl: 'https://learn.microsoft.com/api/credentials/share/en-gb/NITINKUMARHIREMATH-9737/6849271A91883831?sharingId'
   },
   {
     title: 'Microsoft GitHub Copilot',
@@ -515,7 +518,8 @@ export const certifications = [
     issuerKey: 'github',
     date: '2025',
     whatItCovers: 'AI pair programming — completions, chat and agent mode in the editor.',
-    credentialUrl: 'https://learn.microsoft.com/'
+    credentialUrl: 'https://learn.microsoft.com/',
+    certificateFile: 'certs/cert-github-copilot.jpg'
   },
   {
     title: 'Oracle Java Fundamentals',
@@ -523,7 +527,8 @@ export const certifications = [
     issuerKey: 'oracle',
     date: '2024',
     whatItCovers: 'Core Java: syntax, object-oriented programming, collections and JVM basics.',
-    credentialUrl: 'https://academy.oracle.com/'
+    credentialUrl: 'https://academy.oracle.com/',
+    certificateFile: 'certs/cert-oracle-java.jpg'
   },
   {
     title: 'Red Hat Java EE (AD183)',
@@ -531,7 +536,8 @@ export const certifications = [
     issuerKey: 'redhat',
     date: '2024',
     whatItCovers: 'Enterprise Java: building and deploying Java EE applications.',
-    credentialUrl: 'https://www.redhat.com/'
+    credentialUrl: 'https://www.redhat.com/',
+    certificateFile: 'certs/cert-redhat-java-ee.jpg'
   },
   {
     title: 'Oracle Applied Database Systems 23ai',
@@ -539,7 +545,8 @@ export const certifications = [
     issuerKey: 'oracle',
     date: '2024',
     whatItCovers: 'Applied database systems: SQL, modelling and Oracle Database 23ai.',
-    credentialUrl: 'https://academy.oracle.com/'
+    credentialUrl: 'https://academy.oracle.com/',
+    certificateFile: 'certs/cert-oracle-db23ai.jpg'
   },
   {
     title: 'MongoDB CRUD Operations',
@@ -547,7 +554,8 @@ export const certifications = [
     issuerKey: 'mongodb',
     date: '2024',
     whatItCovers: 'Creating, reading, updating and deleting documents in MongoDB.',
-    credentialUrl: 'https://university.mongodb.com/'
+    credentialUrl: 'https://university.mongodb.com/',
+    certificateFile: 'certs/cert-mongodb-crud.jpg'
   },
   {
     title: 'Google Cloud GenAI Studio',
@@ -555,7 +563,8 @@ export const certifications = [
     issuerKey: 'googlecloud',
     date: '2024',
     whatItCovers: 'Generative AI on Google Cloud: prompting, tuning and deploying GenAI apps.',
-    credentialUrl: 'https://cloud.google.com/'
+    credentialUrl: 'https://cloud.google.com/',
+    certificateFile: 'certs/cert-genai-studio.jpg'
   },
   {
     title: 'Cisco Python Essentials 1',
@@ -563,7 +572,8 @@ export const certifications = [
     issuerKey: 'cisco',
     date: '2024',
     whatItCovers: 'Python fundamentals: syntax, data types, control flow and functions.',
-    credentialUrl: 'https://www.cisco.com/'
+    credentialUrl: 'https://www.cisco.com/',
+    certificateFile: 'certs/cert-cisco-python.jpg'
   },
   {
     title: 'Red Hat Python (AD141)',
@@ -571,7 +581,8 @@ export const certifications = [
     issuerKey: 'redhat',
     date: '2024',
     whatItCovers: 'Python programming for automation and application development.',
-    credentialUrl: 'https://www.redhat.com/'
+    credentialUrl: 'https://www.redhat.com/',
+    certificateFile: 'certs/cert-redhat-python.jpg'
   },
   {
     title: 'CodeChef — 500+ Problems Solved',
@@ -579,7 +590,8 @@ export const certifications = [
     issuerKey: 'codechef',
     date: '2024',
     whatItCovers: 'Competitive programming: 500+ problems solved on CodeChef.',
-    credentialUrl: 'https://www.codechef.com/'
+    credentialUrl: 'https://www.codechef.com/',
+    certificateFile: 'certs/cert-codechef-500.jpg'
   },
   {
     title: 'LeetCode Problem Solver',
