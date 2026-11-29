@@ -502,12 +502,20 @@ export default function App() {
     };
     const start = performance.now();
     const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    // Footsteps, in step with the legs: the legs swing 0.825s per side
+    // with the back leg offset half a swing, so a foot plants every
+    // 412.5ms — first the back foot at 412.5ms, then the front at 825ms.
+    let nextStepAt = 412.5;
     const tick = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const len = fromLen + (toLen - fromLen) * easeInOut(t);
       walkerLenRef.current = len;
       positionWalkerAt(len, data);
       drawTrail(data, fromLen, len, item.color);
+      if (now - start >= nextStepAt) {
+        sound.step();
+        nextStepAt += 412.5;
+      }
       if (t < 1) {
         walkerRaf.current = requestAnimationFrame(tick);
       } else {

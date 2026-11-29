@@ -5,6 +5,8 @@ class SoundController {
     this.enabled = true;
     this._noiseBuffers = new WeakMap(); // AudioContext -> 1s white-noise buffer
     this._lastFlip = 0; // ms timestamp of the last flip actually played
+    this._lastStep = 0; // ms timestamp of the last footstep actually played
+    this._stepCount = 0; // alternates left/right foot variants
     if (typeof window !== 'undefined') window.__sound = this;
   }
 
@@ -55,6 +57,68 @@ class SoundController {
     bp.connect(gain);
     gain.connect(ctx.destination);
     return { src, stopAt: t0 + dur };
+  }
+
+  // Realistic footstep: a low body thump (sine dropping 115/95Hz -> 45Hz)
+  // plus a short lowpassed noise scuff — like a foot hitting the ground.
+  // Two variants (left/right foot) alternate slightly so repeated steps
+  // don't sound mechanical. Works with any BaseAudioContext, so tests can
+  // render it offline and analyse it. Returns { nodes, stopAt }.
+  buildStepGraph(ctx, variant = 0) {
+    const dur = 0.13;
+    const t0 = ctx.currentTime;
+    const nodes = [];
+    // Low thump: sine pitch-drop, the weight of the foot landing.
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(variant === 0 ? 115 : 95, t0);
+    osc.frequency.exponentialRampToValueAtTime(45, t0 + 0.09);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t0);
+    og.gain.exponentialRampToValueAtTime(0.32, t0 + 0.008);
+    og.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(og);
+    og.connect(ctx.destination);
+    nodes.push(osc);
+    // Scuff: brief lowpassed noise burst, the sole meeting the ground.
+    const src = ctx.createBufferSource();
+    src.buffer = this._getNoiseBuffer(ctx);
+    src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = variant === 0 ? 420 : 340;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t0);
+    ng.gain.exponentialRampToValueAtTime(0.16, t0 + 0.005);
+    ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+    src.connect(lp);
+    lp.connect(ng);
+    ng.connect(ctx.destination);
+    nodes.push(src);
+    return { nodes, stopAt: t0 + dur + 0.02 };
+  }
+
+  // Play one footstep. Guarded against overlap (a step lasts 130ms, so
+  // a call within 100ms of the last one is a duplicate, not a new step).
+  step() {
+    if (!this.enabled) return;
+    try {
+      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (now - this._lastStep < 100) return;
+      this._lastStep = now;
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      const variant = this._stepCount % 2;
+      this._stepCount += 1;
+      const { nodes, stopAt } = this.buildStepGraph(this.ctx, variant);
+      nodes.forEach((n) => { n.start(); n.stop(stopAt); });
+      if (typeof window !== 'undefined') window.__stepPlays = (window.__stepPlays || 0) + 1;
+    } catch {
+      // AudioContext failure gracefully handled
+    }
   }
 
   // Play the flip sound, throttled so fast cursor movement can never
