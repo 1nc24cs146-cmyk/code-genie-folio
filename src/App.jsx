@@ -740,6 +740,20 @@ export default function App() {
           </nav>
 
           <div className="nav-actions">
+            <a
+              className="nav-launch-badge"
+              href="https://websitelaunches.com/site/nitinkumar.me"
+              target="_blank"
+              rel="noopener"
+              title="Established online Aug 2026 — Public launch record"
+            >
+              <img
+                src="https://websitelaunches.com/badge/nitinkumar.me.svg?theme=dark"
+                alt="Established online - Public launch record"
+                width="255"
+                height="55"
+              />
+            </a>
             <button
               className="nav-resume-btn"
               onClick={() => go(handleDownloadProfile)}
@@ -899,18 +913,6 @@ export default function App() {
               ))}
             </div>
           </footer>
-
-          {/* Website Launches badge: verified launch record */}
-          <div className="launch-badge-row">
-            <a href="https://websitelaunches.com/site/nitinkumar.me" target="_blank" rel="noopener">
-              <img
-                src="https://websitelaunches.com/badge/nitinkumar.me.svg?theme=dark"
-                alt="Established online - Public launch record"
-                width="255"
-                height="55"
-              />
-            </a>
-          </div>
         </div>
       )}
 

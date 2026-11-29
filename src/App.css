@@ -148,6 +148,18 @@ html, body {
   gap: 10px;
 }
 
+/* Website Launches badge in the header */
+.nav-launch-badge {
+  display: flex;
+  align-items: center;
+}
+
+.nav-launch-badge img {
+  display: block;
+  height: 34px;
+  width: auto;
+}
+
 .nav-resume-btn {
   display: flex;
   align-items: center;
@@ -223,6 +235,10 @@ html, body {
 
 @media (max-width: 480px) {
   .nav-brand-name {
+    display: none;
+  }
+
+  .nav-launch-badge {
     display: none;
   }
 
@@ -425,18 +441,6 @@ html, body {
   -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
   filter: contrast(1.02) saturate(1.02);
-}
-
-/* Website Launches badge row under the footer */
-.launch-badge-row {
-  display: flex;
-  justify-content: center;
-  padding: 20px 0 28px;
-  background-color: var(--bg-sand);
-}
-
-.launch-badge-row img {
-  display: block;
 }
 
 /* Bottom Bar: Black "MY JOURNEY" Banner + 3 Stats */
