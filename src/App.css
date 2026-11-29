@@ -297,7 +297,15 @@ html, body {
   z-index: 10;
 }
 
-/* Starry / Cosmic Textured Title "Nitinkumar Hiremath" */
+/* Hero Name "Nitinkumar Hiremath" — solid dark letters.
+   NOTE (2026-11-29): this used to be a "cosmic starlight texture"
+   (dark radial-gradient + background-clip: text + transparent
+   text-fill). That broke in Chromium: the background painted as a
+   solid BLACK BLOB and the letters went invisible at rest (the
+   text-clip mask fails when the text lives inside child spans —
+   removing will-change from the letters did NOT fix it; removing
+   the texture did). Never put background-clip: text on this title
+   again — the letters must always be solid, readable colour. */
 .profile-name-title {
   font-family: var(--font-serif);
   font-size: clamp(3.8rem, 7.2vw, 6.6rem);
@@ -305,21 +313,22 @@ html, body {
   line-height: 0.95;
   letter-spacing: -0.015em;
   margin-bottom: 14px;
-  /* Cosmic starlight texture fill */
-  background: radial-gradient(circle at 30% 40%, #2b2b2b 0%, #151515 50%, #0d0d0d 100%),
-              radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   color: #111111;
   filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.05));
   transition: filter 0.4s ease;
 }
 
 /* ==========================================================
-   HERO NAME HOVER — colour + 3D wave.
-   Hovering (or tapping) the name ripples each letter through a
-   different colour while it pops toward the viewer with a 3D
-   tilt; letters stagger so the wave travels across the name.
+   HERO NAME — CONTINUOUS colour + 3D wave (2026-11-29).
+   The letters cycle through their colours and lift in 3D on
+   their own, on a slow loop — no hover or tap needed. Each
+   letter is phase-shifted (animation-delay), so the coloured
+   wave keeps travelling across the name. Hovering (desktop) or
+   tapping (touch, .name-playing) adds a bigger 3D pop and a
+   stronger gold glow on top of the running wave.
+   The wave animates the `translate` / `rotate` / `color`
+   properties; the hover pop uses `transform`, which composes
+   on top of them instead of fighting the running animation.
    Transforms are visual only — the layout never shifts.
    ========================================================== */
 .profile-name-title {
@@ -335,38 +344,57 @@ html, body {
   display: inline-block;
   transform-style: preserve-3d;
   will-change: transform;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.45s ease,
-    -webkit-text-fill-color 0.45s ease;
+  color: #111111;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: calc(var(--i) * 28ms);
+  /* Continuous loop: 5.4s per letter, staggered 150ms apart. */
+  animation: nameFlow 5.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 150ms);
 }
 
-/* Hover (desktop) and .name-playing (tap on touch) share one look.
-   background: none while active — the h1's cosmic texture is painted
-   clipped to the text at its ORIGINAL position, so it would ghost
-   behind the letters once they tilt/pop in 3D. The letters carry
-   solid colours while active, so the texture isn't needed there. */
+/* One letter's loop: dark at rest, then it takes its own colour
+   and lifts toward the viewer in 3D, then settles dark again.
+   `rotate` keeps the same X axis at every keyframe so the tilt
+   interpolates smoothly. */
+@keyframes nameFlow {
+  0%, 100% {
+    color: #111111;
+    -webkit-text-fill-color: #111111;
+    translate: 0 0 0;
+    rotate: 1 0 0 0deg;
+  }
+  30% {
+    color: var(--c);
+    -webkit-text-fill-color: var(--c);
+    translate: 0 -0.08em 0.28em;
+    rotate: 1 0 0 10deg;
+  }
+  55% {
+    color: var(--c);
+    -webkit-text-fill-color: var(--c);
+    translate: 0 -0.04em 0.12em;
+    rotate: 1 0 0 5deg;
+  }
+  78% {
+    color: #111111;
+    -webkit-text-fill-color: #111111;
+    translate: 0 0 0;
+    rotate: 1 0 0 0deg;
+  }
+}
+
+/* Hover (desktop) and .name-playing (tap on touch): the letters
+   pop further toward the viewer with a per-letter 3D tilt, and
+   the whole name gets a stronger warm glow. The running wave
+   keeps going underneath — nothing is removed, only deepened. */
 .profile-name-title:hover,
 .profile-name-title.name-playing {
-  background: none;
-  filter: drop-shadow(0 10px 26px rgba(245, 158, 11, 0.28));
+  filter: drop-shadow(0 10px 26px rgba(245, 158, 11, 0.35));
 }
 
 .profile-name-title:hover .name-letter,
 .profile-name-title.name-playing .name-letter {
-  color: var(--c);
-  -webkit-text-fill-color: var(--c);
   transform: translateY(-0.14em) translateZ(0.55em) rotateX(14deg) rotateY(var(--ry)) scale(1.05);
-  /* Gentle continuous bob while the cursor stays on the name.
-     The CSS `translate` property composes with `transform`, so the
-     bob rides on top of the 3D pop instead of replacing it. */
-  animation: nameWaveBob 1.15s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 70ms);
-}
-
-@keyframes nameWaveBob {
-  0%, 100% { translate: 0 0 0; }
-  50% { translate: 0 -0.09em 0.14em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -488,6 +516,29 @@ html, body {
   align-items: flex-end;
   position: relative;
   height: 100%;
+}
+
+/* LAMP LIGHT behind the hero portrait (2026-11-29): a lamp-type
+   light, clearly visible — a hot gold core near the top (the
+   bulb) with warm orange and soft pink hues spilling down
+   behind the photo, so the photo and its colours show clearly.
+   The portrait container paints above it (later in the DOM). */
+.profile-right-col::before {
+  content: '';
+  position: absolute;
+  width: 125%;
+  aspect-ratio: 1 / 1;
+  right: -10%;
+  top: -6%;
+  background: radial-gradient(circle at 50% 22%,
+    rgba(255, 205, 80, 0.75) 0%,
+    rgba(245, 158, 11, 0.55) 28%,
+    rgba(249, 115, 22, 0.32) 48%,
+    rgba(236, 72, 153, 0.16) 62%,
+    transparent 72%);
+  filter: blur(22px);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .portrait-container {
@@ -1344,6 +1395,17 @@ html, body {
     margin-top: 30px;
   }
 
+  /* Keep the lamp glow inside the viewport on narrow screens. */
+  .profile-right-col::before {
+    width: 105%;
+    right: -2%;
+    top: -4%;
+  }
+
+  .about-photo-frame::before {
+    inset: -22px;
+  }
+
   .portrait-container {
     max-height: 400px;
   }
@@ -1496,6 +1558,27 @@ html, body {
   border-radius: 20px;
   padding: 12px 12px 14px;
   box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.18);
+  position: relative;
+}
+
+/* LAMP LIGHT behind the About photo (2026-11-29): the same
+   lamp as the hero — hot gold core at the top, warm hues
+   spilling around the frame, clearly visible. The ::before
+   sits under the photo and caption (they carry z-index 1). */
+.about-photo-frame::before {
+  content: '';
+  position: absolute;
+  inset: -38px -44px;
+  background: radial-gradient(circle at 50% 20%,
+    rgba(255, 205, 80, 0.7) 0%,
+    rgba(245, 158, 11, 0.5) 30%,
+    rgba(249, 115, 22, 0.3) 50%,
+    rgba(236, 72, 153, 0.15) 64%,
+    transparent 74%);
+  filter: blur(20px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .about-photo-img {
@@ -1504,11 +1587,15 @@ html, body {
   object-fit: cover;
   border-radius: 12px;
   display: block;
+  position: relative;
+  z-index: 1;
 }
 
 .about-photo-caption {
   padding: 12px 6px 0;
   text-align: center;
+  position: relative;
+  z-index: 1;
 }
 
 .about-photo-caption strong {

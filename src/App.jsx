@@ -207,10 +207,13 @@ const WalkingPerson = ({ color }) => (
 );
 
 /* ==========================================================
-   HERO NAME — per-letter spans so hovering the name can colour
-   each letter differently and tilt it in 3D (staggered wave).
-   A tap (touch) plays the same wave once via the
-   .name-playing class; hover drives it on desktop.
+   HERO NAME — per-letter spans so the name can animate in
+   colour + 3D continuously (CSS nameFlow loop, staggered wave)
+   and pop further on hover / tap (.name-playing). A tap
+   (touch) plays the pop for ~1.6s; hover drives it on desktop.
+   NOTE: the title must stay SOLID dark text — never put a
+   background-clip: text texture on it; that painted a black
+   blob and hid the letters at rest (2026-11-29).
    ========================================================== */
 const NAME_WAVE_COLORS = [
   '#F59E0B', '#F97316', '#EC4899', '#8B5CF6',
