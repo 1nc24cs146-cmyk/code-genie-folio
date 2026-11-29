@@ -1454,6 +1454,7 @@ export default function App() {
               role="button"
               tabIndex={0}
               onClick={() => { sound.click(); setDeckOpen(true); }}
+              onMouseEnter={() => sound.flip()}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sound.click(); setDeckOpen(true); } }}
               aria-label="Open certification cards"
             >
@@ -1512,6 +1513,7 @@ export default function App() {
                       className={`cert-card cert-fan-card${idx === certIndex ? ' is-focused' : ''}`}
                       style={{ '--o': o }}
                       onClick={() => openCert(c)}
+                      onMouseEnter={() => sound.flip()}
                       role="button"
                       tabIndex={idx === certIndex || (certIndex === -1 && idx === 0) ? 0 : -1}
                       onFocus={() => setCertIndex(idx)}
