@@ -899,6 +899,18 @@ export default function App() {
               ))}
             </div>
           </footer>
+
+          {/* Website Launches badge: verified launch record */}
+          <div className="launch-badge-row">
+            <a href="https://websitelaunches.com/site/nitinkumar.me" target="_blank" rel="noopener">
+              <img
+                src="https://websitelaunches.com/badge/nitinkumar.me.svg?theme=dark"
+                alt="Established online - Public launch record"
+                width="255"
+                height="55"
+              />
+            </a>
+          </div>
         </div>
       )}
 

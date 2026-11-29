@@ -427,6 +427,18 @@ html, body {
   filter: contrast(1.02) saturate(1.02);
 }
 
+/* Website Launches badge row under the footer */
+.launch-badge-row {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 28px;
+  background-color: var(--bg-sand);
+}
+
+.launch-badge-row img {
+  display: block;
+}
+
 /* Bottom Bar: Black "MY JOURNEY" Banner + 3 Stats */
 .profile-bottom-bar {
   display: flex;
