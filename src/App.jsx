@@ -206,6 +206,57 @@ const WalkingPerson = ({ color }) => (
   </svg>
 );
 
+/* ==========================================================
+   HERO NAME — per-letter spans so hovering the name can colour
+   each letter differently and tilt it in 3D (staggered wave).
+   A tap (touch) plays the same wave once via the
+   .name-playing class; hover drives it on desktop.
+   ========================================================== */
+const NAME_WAVE_COLORS = [
+  '#F59E0B', '#F97316', '#EC4899', '#8B5CF6',
+  '#06B6D4', '#22C55E', '#EF4444', '#3B82F6',
+];
+
+function HeroName({ name }) {
+  const playTimer = useRef(null);
+  let letterIdx = -1;
+  // Touch / tap: play the colour + 3D wave once, then settle back.
+  const playOnce = (e) => {
+    const el = e.currentTarget;
+    el.classList.add('name-playing');
+    if (playTimer.current) clearTimeout(playTimer.current);
+    playTimer.current = setTimeout(() => el.classList.remove('name-playing'), 1600);
+  };
+  return (
+    <h1 className="profile-name-title" onClick={playOnce} aria-label={name} title="Nitinkumar Hiremath">
+      {name.split(' ').map((word, wi) => (
+        <React.Fragment key={wi}>
+          {wi > 0 ? ' ' : null}
+          <span className="name-word" aria-hidden="true">
+            {word.split('').map((ch) => {
+              letterIdx += 1;
+              const i = letterIdx;
+              return (
+                <span
+                  key={i}
+                  className="name-letter"
+                  style={{
+                    '--i': i,
+                    '--c': NAME_WAVE_COLORS[i % NAME_WAVE_COLORS.length],
+                    '--ry': `${((i % 5) - 2) * 9}deg`,
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
+          </span>
+        </React.Fragment>
+      ))}
+    </h1>
+  );
+}
+
 export default function App() {
   // Full-page navigation: profile | journey | journeyDetail | about |
   // projects | projectDetail | certifications | certDetail | contact
@@ -800,9 +851,7 @@ export default function App() {
             {/* Left Column: Name, Tagline, Socials, Download, Quote */}
             <div className="profile-left-col">
               {/* Massive Name Title */}
-              <h1 className="profile-name-title">
-                {portfolioInfo.name}
-              </h1>
+              <HeroName name={portfolioInfo.name} />
 
               {/* Tagline */}
               <div className="profile-tagline">

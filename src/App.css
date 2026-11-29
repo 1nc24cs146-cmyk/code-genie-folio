@@ -312,6 +312,73 @@ html, body {
   -webkit-text-fill-color: transparent;
   color: #111111;
   filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.05));
+  transition: filter 0.4s ease;
+}
+
+/* ==========================================================
+   HERO NAME HOVER — colour + 3D wave.
+   Hovering (or tapping) the name ripples each letter through a
+   different colour while it pops toward the viewer with a 3D
+   tilt; letters stagger so the wave travels across the name.
+   Transforms are visual only — the layout never shifts.
+   ========================================================== */
+.profile-name-title {
+  perspective: 750px;
+  cursor: pointer;
+}
+
+.profile-name-title .name-word {
+  display: inline-block;
+}
+
+.profile-name-title .name-letter {
+  display: inline-block;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s ease,
+    -webkit-text-fill-color 0.45s ease;
+  transition-delay: calc(var(--i) * 28ms);
+}
+
+/* Hover (desktop) and .name-playing (tap on touch) share one look.
+   background: none while active — the h1's cosmic texture is painted
+   clipped to the text at its ORIGINAL position, so it would ghost
+   behind the letters once they tilt/pop in 3D. The letters carry
+   solid colours while active, so the texture isn't needed there. */
+.profile-name-title:hover,
+.profile-name-title.name-playing {
+  background: none;
+  filter: drop-shadow(0 10px 26px rgba(245, 158, 11, 0.28));
+}
+
+.profile-name-title:hover .name-letter,
+.profile-name-title.name-playing .name-letter {
+  color: var(--c);
+  -webkit-text-fill-color: var(--c);
+  transform: translateY(-0.14em) translateZ(0.55em) rotateX(14deg) rotateY(var(--ry)) scale(1.05);
+  /* Gentle continuous bob while the cursor stays on the name.
+     The CSS `translate` property composes with `transform`, so the
+     bob rides on top of the 3D pop instead of replacing it. */
+  animation: nameWaveBob 1.15s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+@keyframes nameWaveBob {
+  0%, 100% { translate: 0 0 0; }
+  50% { translate: 0 -0.09em 0.14em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-name-title .name-letter {
+    transition: none;
+    animation: none !important;
+  }
+  .profile-name-title:hover .name-letter,
+  .profile-name-title.name-playing .name-letter {
+    transform: none;
+    animation: none;
+  }
 }
 
 .profile-tagline {
