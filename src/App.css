@@ -518,29 +518,6 @@ html, body {
   height: 100%;
 }
 
-/* LAMP LIGHT behind the hero portrait (2026-11-29): a lamp-type
-   light, clearly visible — a hot gold core near the top (the
-   bulb) with warm orange and soft pink hues spilling down
-   behind the photo, so the photo and its colours show clearly.
-   The portrait container paints above it (later in the DOM). */
-.profile-right-col::before {
-  content: '';
-  position: absolute;
-  width: 125%;
-  aspect-ratio: 1 / 1;
-  right: -10%;
-  top: -6%;
-  background: radial-gradient(circle at 50% 22%,
-    rgba(255, 205, 80, 0.75) 0%,
-    rgba(245, 158, 11, 0.55) 28%,
-    rgba(249, 115, 22, 0.32) 48%,
-    rgba(236, 72, 153, 0.16) 62%,
-    transparent 72%);
-  filter: blur(22px);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
 .portrait-container {
   position: relative;
   max-height: calc(100vh - 190px);
@@ -549,6 +526,13 @@ html, body {
   justify-content: flex-end;
 }
 
+/* BORDER LIGHT on the hero portrait (2026-11-29): the big lamp
+   background blob behind the photo was removed at the user's
+   word ("not that type of background color the border light of
+   my photo") — the light now sits ON the photo's edge instead.
+   The portrait is a cut-out with a bottom fade, so a
+   drop-shadow glow hugs its visible silhouette (the border
+   light), with no colour wash behind it. */
 .portrait-img {
   max-height: calc(100vh - 190px);
   max-width: 100%;
@@ -558,7 +542,9 @@ html, body {
   display: block;
   -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
-  filter: contrast(1.02) saturate(1.02);
+  filter: contrast(1.02) saturate(1.02)
+    drop-shadow(0 0 12px rgba(245, 158, 11, 0.65))
+    drop-shadow(0 0 38px rgba(245, 158, 11, 0.28));
 }
 
 /* Bottom Bar: Black "MY JOURNEY" Banner + 3 Stats */
@@ -1395,17 +1381,6 @@ html, body {
     margin-top: 30px;
   }
 
-  /* Keep the lamp glow inside the viewport on narrow screens. */
-  .profile-right-col::before {
-    width: 105%;
-    right: -2%;
-    top: -4%;
-  }
-
-  .about-photo-frame::before {
-    inset: -22px;
-  }
-
   .portrait-container {
     max-height: 400px;
   }
@@ -1554,31 +1529,32 @@ html, body {
   flex: 0 0 300px;
   margin: 0;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 2px solid rgba(245, 158, 11, 0.85);
   border-radius: 20px;
   padding: 12px 12px 14px;
-  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.18),
+    0 0 22px rgba(245, 158, 11, 0.45),
+    0 0 58px rgba(245, 158, 11, 0.18);
   position: relative;
+  animation: borderGlowPulse 4.5s ease-in-out infinite;
 }
 
-/* LAMP LIGHT behind the About photo (2026-11-29): the same
-   lamp as the hero — hot gold core at the top, warm hues
-   spilling around the frame, clearly visible. The ::before
-   sits under the photo and caption (they carry z-index 1). */
-.about-photo-frame::before {
-  content: '';
-  position: absolute;
-  inset: -38px -44px;
-  background: radial-gradient(circle at 50% 20%,
-    rgba(255, 205, 80, 0.7) 0%,
-    rgba(245, 158, 11, 0.5) 30%,
-    rgba(249, 115, 22, 0.3) 50%,
-    rgba(236, 72, 153, 0.15) 64%,
-    transparent 74%);
-  filter: blur(20px);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
+/* BORDER LIGHT on the About photo (2026-11-29): the big lamp
+   background blob behind the frame was removed at the user's
+   word — the light now lives ON the frame's border: a warm
+   gold edge with a soft halo spilling just off it, gently
+   breathing so the light feels alive. No colour wash behind. */
+@keyframes borderGlowPulse {
+  0%, 100% {
+    box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.18),
+      0 0 18px rgba(245, 158, 11, 0.38),
+      0 0 48px rgba(245, 158, 11, 0.14);
+  }
+  50% {
+    box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.18),
+      0 0 30px rgba(245, 158, 11, 0.6),
+      0 0 78px rgba(245, 158, 11, 0.26);
+  }
 }
 
 .about-photo-img {
@@ -1683,6 +1659,10 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .project-card.is-flipping {
     animation: none !important;
+  }
+
+  .about-photo-frame {
+    animation: none;
   }
 }
 
