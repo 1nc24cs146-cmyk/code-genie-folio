@@ -103,12 +103,12 @@ export const journeySteps = [
     icon: 'Building2',
     title: 'Higher Education',
     subtitle: 'Nagarjuna College of Engineering and Technology, Bengaluru',
-    badge: 'B.E. CSE • CGPA 6.3',
+    badge: 'B.E. CSE • CGPA 7.5',
     description:
       'Deep study of algorithms, software architectures, scalable cloud backends, and artificial intelligence systems.',
     tags: [],
     years: '2024–2028',
-    score: 'B.E. CSE — CGPA 6.3',
+    score: 'B.E. CSE — CGPA 7.5',
     highlights: [
       'Nagarjuna College of Engineering and Technology, Bengaluru',
       'Algorithms, software architecture, cloud backends and AI systems',
