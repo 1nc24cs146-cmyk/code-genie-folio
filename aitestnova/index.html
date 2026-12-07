@@ -127,7 +127,7 @@
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
-  <a class="wordmark" href="#top" aria-label="AITestNova home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#10243a"/><text x="64" y="78" font-family="sans-serif" font-size="36" font-weight="bold" fill="#1fc2c9" text-anchor="middle">AI</text><path d="M30 92 L52 70 L64 82 L92 50" stroke="#f5a623" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="50" r="6" fill="#f5a623"/></svg>AITestNova <small class="live-version">v0.4.4</small></a>
+  <a class="wordmark" href="#top" aria-label="AITestNova home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#10243a"/><text x="64" y="78" font-family="sans-serif" font-size="36" font-weight="bold" fill="#1fc2c9" text-anchor="middle">AI</text><path d="M30 92 L52 70 L64 82 L92 50" stroke="#f5a623" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="50" r="6" fill="#f5a623"/></svg>AITestNova <small class="live-version">v0.4.5</small></a>
   <nav class="links" aria-label="Page"><a href="#features">Features</a><a href="#install">Install</a><a href="#limits">Honest limits</a><a href="#reviews">Reviews</a></nav>
   <a class="btn small nav-cta" href="#get">Get the extension</a>
 </div></header>
@@ -135,7 +135,7 @@
 <div class="wrap" id="top">
   <div class="hero"><div class="hero-3d" aria-hidden="true"><span class="c1"></span><span class="c2"></span><span class="c3"></span></div><div class="hero-grid"><div>
     <div class="hero-logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#10243a"/><text x="64" y="78" font-family="sans-serif" font-size="36" font-weight="bold" fill="#1fc2c9" text-anchor="middle">AI</text><path d="M30 92 L52 70 L64 82 L92 50" stroke="#f5a623" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="50" r="6" fill="#f5a623"/></svg></div>
-    <span class="version-pill"><span class="dot"></span><b class="live-version">Version 0.4.4</b> · Antigravity · MIT License</span>
+    <span class="version-pill"><span class="dot"></span><b class="live-version">Version 0.4.5</b> · Antigravity · MIT License</span>
     <h1>Test Studio for <em>Antigravity</em></h1>
     <p class="lede">Generate <strong>unit tests</strong>, record and replay API calls with mocks, run test suites, check coverage, and see a local dashboard — in Antigravity. Multi-model test generation, stability checks, and CI workflow included.</p>
     <div class="cta-row">
@@ -156,14 +156,14 @@ test(<code>'add handles empty input'</code>, () =&gt; {
     </div>
     <p class="panel-caption">A preview of the panel. <b>Nothing is saved until you save it.</b> Template tests are starting points, not proof.</p>
     <div class="dl-box"><div class="dl-main"><div class="dl-icon">↓</div><div>
-      <div class="dl-number" id="downloads">2,229</div>
+      <div class="dl-number" id="downloads">2,485</div>
       <div class="dl-label">downloads on Open VSX</div>
       <p class="dl-sub">Live count, updates automatically · 0 reviews so far</p>
     </div></div><span class="dl-live">● LIVE</span></div>
   </div></div></div>
 
   <div class="facts">
-    <div class="fact"><b class="live-downloads">2,229 downloads</b><span>on Open VSX, live count above</span></div>
+    <div class="fact"><b class="live-downloads">2,485 downloads</b><span>on Open VSX, live count above</span></div>
     <div class="fact"><b>14 languages</b><span>JavaScript, TypeScript, Python, Java, Go, C, C++, C#, Rust, Ruby, PHP, Kotlin, Swift, Svelte</span></div>
     <div class="fact"><b>Template first</b><span>no model, no key needed</span></div>
     <div class="fact"><b>Local only</b><span>no cloud dashboard, no telemetry</span></div>
@@ -186,8 +186,19 @@ test(<code>'add handles empty input'</code>, () =&gt; {
     <div class="card"><h3>Download count, visible in the extension</h3><p>Antigravity's own extension-details panel has no downloads row, so AITestNova shows its live Open VSX download count at the top of its own sidebar panel, and in its README.</p></div>
   </div></section>
 
+  <section class="block" id="whats-new-045"><div class="section-head">
+    <span class="num">NEW — v0.4.5</span>
+    <h2>From a bug to a test, and only the tests that matter</h2>
+    <p>Four things that tighten the loop after a failure: a stack trace becomes a test that proves the bug, a Health-tab check scores your tests and names the weak ones, a function's output gets a golden file that catches drift, and a git change runs only the tests it touches.</p>
+  </div><div class="cards">
+    <div class="card"><h3>Regression test from a bug</h3><p>Paste a stack trace — V8, Python, Java, Go, or a bare error line — and AITestNova reads the error type, file and line, works out the input that caused it, and generates a test that passes while the bug is present and fails once you fix it. When the error does not say what the input was, it writes an honest TODO skeleton instead of inventing one.</p></div>
+    <div class="card"><h3>Test quality check</h3><p>The Health tab scores a test file out of 100 and grades it A to D, naming each weak test: empty tests, tests with no assertion, tests that can never fail, tests that only log, duplicates, and slow tests. A clean file says so plainly.</p></div>
+    <div class="card"><h3>Snapshot tests</h3><p>Generate a snapshot test for the function under your cursor. The first run writes a golden file; later runs fail on drift. Update the golden file with one command when the change is on purpose — Jest and Vitest use toMatchSnapshot, node:test and Python use a golden JSON file with UPDATE_SNAPSHOTS=1.</p></div>
+    <div class="card"><h3>Run only affected tests</h3><p>A Health-tab button reads git status, maps each changed file to its test — by naming convention first, by imports second — and runs only those, with the exact command shown. A changed file with no test is named, not hidden, and an unknown runner falls back to the full suite and says so.</p></div>
+  </div></section>
+
   <section class="block" id="whats-new-044"><div class="section-head">
-    <span class="num">NEW — v0.4.4</span>
+    <span class="num">v0.4.4</span>
     <h2>Fix the failure, generate from the spec, cover more languages</h2>
     <p>Four things that close loops 0.4.3 opened: a failing test gets a fix, not just an explanation; an OpenAPI spec becomes a test suite; coverage per file reaches Python, Java and C#; and property-based tests throw random inputs at your functions.</p>
   </div><div class="cards">
@@ -291,7 +302,7 @@ test(<code>'add handles empty input'</code>, () =&gt; {
 
   <section id="get"><div class="cta-panel">
     <h2>Get AITestNova in your sidebar</h2>
-    <p>Version <span class="live-version-num">0.4.4</span> · Antigravity / VS Code engine ^1.85 · MIT License · By NitinKumar Hiremath</p>
+    <p>Version <span class="live-version-num">0.4.5</span> · Antigravity / VS Code engine ^1.85 · MIT License · By NitinKumar Hiremath</p>
     <div class="cta-row">
       <a class="btn" href="https://open-vsx.org/extension/aitestnova/aitestnova">Install on Open VSX</a>
       <a class="btn ghost" href="https://github.com/1nc24cs146-cmyk/AITestNova">View on GitHub</a>
@@ -322,7 +333,7 @@ test(<code>'add handles empty input'</code>, () =&gt; {
   // EMBEDDED_VERSION in sync with the pill. Every download figure on
   // this page carries the live treatment, so no number can go stale
   // and make the page look fake.
-  var EMBEDDED_VERSION = "0.4.4";
+  var EMBEDDED_VERSION = "0.4.5";
   var API_URL = "https://open-vsx.org/api/aitestnova/aitestnova";
   var pills = document.querySelectorAll(".live-version");
   var downloads = document.getElementById("downloads");
